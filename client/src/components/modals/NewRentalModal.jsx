@@ -961,6 +961,7 @@ export default function NewRentalModal({ isOpen, onClose, onSuccess, preselected
                   <option value="other">Other</option>
                 </select>
               </div>
+              {partners.length > 1 && (
               <div>
                 <label className="text-[11px] text-slate-400 block mb-1">
                   Received By (Partner Account) *
@@ -984,6 +985,7 @@ export default function NewRentalModal({ isOpen, onClose, onSuccess, preselected
                   })}
                 </select>
               </div>
+              )}
             </div>
           </div>
 

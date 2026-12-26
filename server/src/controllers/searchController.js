@@ -43,6 +43,7 @@ exports.globalSearch = async (req, res) => {
         .lean(),
 
       Partner.find({
+        status: 'active',
         $or: [{ name: regex }, { email: regex }, { phone: regex }]
       })
         .limit(5)

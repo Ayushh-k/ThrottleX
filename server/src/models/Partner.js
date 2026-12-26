@@ -5,7 +5,7 @@ const partnerSchema = new mongoose.Schema({
   email: { type: String, trim: true, lowercase: true },
   phone: { type: String, trim: true },
   avatar: { type: String, default: '' },
-  sharePercentage: { type: Number, default: 50, min: 0, max: 100 },
+  sharePercentage: { type: Number, default: 100, min: 0, max: 100 },
   status: { type: String, enum: ['active', 'inactive'], default: 'active' },
   initialCapital: { type: Number, default: 0 },
   notes: { type: String, default: '' },

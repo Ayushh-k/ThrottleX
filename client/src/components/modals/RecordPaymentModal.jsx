@@ -136,6 +136,7 @@ export default function RecordPaymentModal({ isOpen, onClose, rental, onSuccess 
                 </select>
               </div>
 
+              {partners.length > 1 && (
               <div>
                 <label className="text-xs font-semibold text-slate-300 block mb-1">
                   Received By (Partner) *
@@ -153,6 +154,7 @@ export default function RecordPaymentModal({ isOpen, onClose, rental, onSuccess 
                   ))}
                 </select>
               </div>
+              )}
             </div>
 
             <div>

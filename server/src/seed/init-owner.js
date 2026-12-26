@@ -20,7 +20,7 @@ async function initOwner() {
       name,
       email,
       phone,
-      sharePercentage: 50,
+      sharePercentage: 100,
       status: 'active',
       notes: 'Owner / Managing Partner'
     });

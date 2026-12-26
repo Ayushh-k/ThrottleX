@@ -7,17 +7,21 @@ const { getNextInvestmentNumber, getNextTransactionNumber } = require('../utils/
 
 exports.getCapitalOverview = async (req, res) => {
   try {
-    const [partners, investments, bikes] = await Promise.all([
-      Partner.find({ status: 'active' }).lean(),
+    const [allPartners, investments, bikes] = await Promise.all([
+      Partner.find().lean(),
       CapitalInvestment.find()
-        .populate('partner', 'name avatar email phone')
+        .populate('partner', 'name avatar email phone status')
         .populate('bike', 'name registrationNumber brand model')
         .sort({ investmentDate: -1 })
         .lean(),
       Bike.find({ status: { $ne: 'inactive' } }).lean()
     ]);
 
-    // Calculate Partner Capital and Dynamic Ownership
+    const partners = allPartners.filter((p) => p.status !== 'inactive');
+    const activePartnerIds = new Set(partners.map((p) => p._id.toString()));
+    const isSoloMode = partners.length <= 1;
+
+    // Calculate Active Partner Capital and Dynamic Ownership
     const partnerCapitalMap = {};
     let totalCapital = 0;
 
@@ -51,7 +55,9 @@ exports.getCapitalOverview = async (req, res) => {
     Object.values(partnerCapitalMap).forEach((p) => {
       p.ownershipPercentage = totalCapital > 0
         ? Number(((p.totalCapital / totalCapital) * 100).toFixed(2))
-        : Number((100 / partners.length).toFixed(2));
+        : partners.length > 0
+          ? Number((100 / partners.length).toFixed(2))
+          : 0;
     });
 
     // Bike-level Capital Breakdown (Asset Ownership)
@@ -78,6 +84,7 @@ exports.getCapitalOverview = async (req, res) => {
           bikeCapitalMap[bId].partners[pId] = {
             partnerId: pId,
             partnerName: ci.partner?.name || 'Partner',
+            isFormer: !activePartnerIds.has(pId),
             amount: 0,
             percentage: 0
           };
@@ -101,6 +108,7 @@ exports.getCapitalOverview = async (req, res) => {
       });
 
     return res.json({
+      isSoloMode,
       totalCapital,
       partners: Object.values(partnerCapitalMap),
       bikeInvestments,

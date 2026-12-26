@@ -15,6 +15,9 @@ async function authenticate(req, res, next) {
     if (!user) {
       return res.status(401).json({ message: 'User account no longer exists.' });
     }
+    if (user.role !== 'owner' && user.partnerId && user.partnerId.status === 'inactive') {
+      return res.status(403).json({ message: 'This partner account has been deactivated.' });
+    }
     req.user = user;
     next();
   } catch (err) {

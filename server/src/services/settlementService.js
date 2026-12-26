@@ -54,14 +54,22 @@ class SettlementService {
    * keeping Rent Revenue Settlements and Business Expense Settlements completely independent.
    */
   async getPartnerBalances() {
-    const partners = await Partner.find({ status: 'active' }).lean();
+    const allPartners = await Partner.find().lean();
+    const partners = allPartners.filter((p) => p.status !== 'inactive');
+    const inactivePartners = allPartners.filter((p) => p.status === 'inactive');
+    const activePartnerIds = new Set(partners.map((p) => p._id.toString()));
+    const isSoloMode = partners.length <= 1;
+
     if (!partners.length) {
       return {
         partners: [],
+        formerPartners: [],
+        isSoloMode: true,
         totalRevenueCollected: 0,
         totalExpensesPaid: 0,
         realizedProfit: 0,
         totalSettlementsDone: 0,
+        totalCapitalInvested: 0,
         rentRecommendations: [],
         expenseRecommendations: [],
         recommendations: []
@@ -72,8 +80,9 @@ class SettlementService {
     const totalShareSpecified = partners.reduce((sum, p) => sum + (p.sharePercentage || 0), 0);
     const normalizedPartners = partners.map((p) => ({
       ...p,
-      effectiveShare:
-        totalShareSpecified > 0
+      effectiveShare: isSoloMode
+        ? 100
+        : totalShareSpecified > 0
           ? ((p.sharePercentage || 100 / partners.length) / totalShareSpecified) * 100
           : 100 / partners.length
     }));
@@ -170,44 +179,49 @@ class SettlementService {
       }
     });
 
-    // 4. Calculate Net Realized Business Profit
+    // 4. Calculate Net Realized Business Profit (all-time) & Active Pool totals
     const realizedProfit = totalRevenueCollected - totalExpensesPaid;
+    const activeRevenueCollected = partners.reduce((sum, p) => sum + (rentCollections[p._id.toString()] || 0), 0);
+    const activeExpensesPaid = partners.reduce((sum, p) => sum + (expensePayments[p._id.toString()] || 0), 0);
 
-    // 5. Compute metrics per partner: Rent and Expense are calculated independently
+    // 5. Compute metrics per active partner: Rent and Expense are calculated independently
     const partnerMetrics = normalizedPartners.map((p) => {
       const id = p._id.toString();
       const share = p.effectiveShare / 100;
 
       // --- RENT POSITION ---
       const collected = rentCollections[id] || 0;
-      const entitledRent = Math.round(totalRevenueCollected * share * 100) / 100;
+      const entitledRent = Math.round(activeRevenueCollected * share * 100) / 100;
       const rS = rentSent[id] || 0;
       const rR = rentRecv[id] || 0;
       const netRentInHand = collected - rS + rR;
-      // Balance: Entitled - NetRentInHand (>0: receivable from partner, <0: payable to partner)
-      const rentBalance = Math.round((entitledRent - netRentInHand) * 100) / 100;
+      // In solo mode, there is no inter-partner rent debt
+      const rentBalance = isSoloMode ? 0 : Math.round((entitledRent - netRentInHand) * 100) / 100;
 
       // --- EXPENSE POSITION ---
       const paid = expensePayments[id] || 0;
-      const fairExpenseShare = Math.round(totalExpensesPaid * share * 100) / 100;
+      const fairExpenseShare = Math.round(activeExpensesPaid * share * 100) / 100;
       const eS = expSent[id] || 0;
       const eR = expRecv[id] || 0;
       const netExpenseBorne = paid + eS - eR;
-      // Balance: NetExpenseBorne - FairShare (>0: partner overpaid, receivable reimbursement; <0: partner underpaid, owes reimbursement)
-      const expenseBalance = Math.round((netExpenseBorne - fairExpenseShare) * 100) / 100;
+      // In solo mode, there is no inter-partner expense reimbursement debt
+      const expenseBalance = isSoloMode ? 0 : Math.round((netExpenseBorne - fairExpenseShare) * 100) / 100;
 
       // --- COMBINED NET POSITION ---
       const netEntitledProfit = entitledRent - fairExpenseShare;
       const totalSent = rS + eS + (allSent[id] || 0);
       const totalRecv = rR + eR + (allRecv[id] || 0);
       const totalCashHeld = collected - paid - totalSent + totalRecv;
-      const combinedBalance = Math.round((netEntitledProfit - totalCashHeld) * 100) / 100;
+      const combinedBalance = isSoloMode ? 0 : Math.round((netEntitledProfit - totalCashHeld) * 100) / 100;
 
       const userAccount = userPartnerMap[id] || (p.email ? userPartnerMap[p.email.toLowerCase().trim()] : null);
       const totalInvested = partnerCapitalMap[id] || 0;
-      const ownershipRatio = totalCapitalInvested > 0
-        ? Number(((totalInvested / totalCapitalInvested) * 100).toFixed(2))
-        : Number(p.effectiveShare.toFixed(2));
+      const activeTotalCapital = partners.reduce((sum, ap) => sum + (partnerCapitalMap[ap._id.toString()] || 0), 0);
+      const ownershipRatio = isSoloMode
+        ? 100
+        : activeTotalCapital > 0
+          ? Number(((totalInvested / activeTotalCapital) * 100).toFixed(2))
+          : Number(p.effectiveShare.toFixed(2));
 
       return {
         partnerId: p._id,
@@ -215,6 +229,7 @@ class SettlementService {
         email: p.email,
         phone: p.phone,
         avatar: p.avatar,
+        status: p.status || 'active',
         sharePercentage: p.effectiveShare,
         ownershipPercentage: ownershipRatio,
         hasLoginAccess: Boolean(userAccount),
@@ -262,40 +277,80 @@ class SettlementService {
         netCashHeld: totalCashHeld,
         entitledProfit: Math.round(netEntitledProfit * 100) / 100,
         balance: combinedBalance,
-        status: combinedBalance > 0.01 ? 'receivable' : combinedBalance < -0.01 ? 'payable' : 'settled'
+        balanceStatus: combinedBalance > 0.01 ? 'receivable' : combinedBalance < -0.01 ? 'payable' : 'settled'
       };
     });
 
-    // 6. Generate Independent Settlement Recommendations:
-    // a) Rent Debt Resolution:
-    const rentDebtors = partnerMetrics
-      .filter((p) => p.rent.balance < -0.01)
-      .map((p) => ({ ...p, owe: -p.rent.balance }));
-    const rentCreditors = partnerMetrics
-      .filter((p) => p.rent.balance > 0.01)
-      .map((p) => ({ ...p, toReceive: p.rent.balance }));
-    const rentRecommendations = resolveDebts(rentDebtors, rentCreditors, 'rent', 'Rent Share');
+    // Build read-only Archive summaries for former (inactive) partners
+    const formerPartners = inactivePartners.map((fp) => {
+      const id = fp._id.toString();
+      const collected = rentCollections[id] || 0;
+      const paid = expensePayments[id] || 0;
+      const invested = (partnerCapitalMap[id] || 0) + (fp.initialCapital || 0);
+      const totalSent = (rentSent[id] || 0) + (expSent[id] || 0) + (allSent[id] || 0);
+      const totalRecv = (rentRecv[id] || 0) + (expRecv[id] || 0) + (allRecv[id] || 0);
+      return {
+        partnerId: fp._id,
+        name: fp.name,
+        email: fp.email,
+        phone: fp.phone,
+        avatar: fp.avatar,
+        status: 'inactive',
+        archivedAt: fp.updatedAt,
+        totalCollected: collected,
+        totalExpensesPaid: paid,
+        totalInvested: invested,
+        settlementsSent: totalSent,
+        settlementsReceived: totalRecv,
+        wallet: {
+          invested,
+          expensesPaid: paid,
+          revenueCollected: collected,
+          profitShare: 0,
+          currentBalance: 0,
+          status: 'settled'
+        }
+      };
+    });
 
-    // b) Expense Debt Resolution:
-    const expDebtors = partnerMetrics
-      .filter((p) => p.expense.balance < -0.01)
-      .map((p) => ({ ...p, owe: -p.expense.balance }));
-    const expCreditors = partnerMetrics
-      .filter((p) => p.expense.balance > 0.01)
-      .map((p) => ({ ...p, toReceive: p.expense.balance }));
-    const expenseRecommendations = resolveDebts(expDebtors, expCreditors, 'expense', 'Expense Reimbursement');
+    // 6. Generate Independent Settlement Recommendations (empty in solo mode):
+    let rentRecommendations = [];
+    let expenseRecommendations = [];
+    let combinedRecommendations = [];
 
-    // c) Combined recommendations
-    const combDebtors = partnerMetrics
-      .filter((p) => p.balance < -0.01)
-      .map((p) => ({ ...p, owe: -p.balance }));
-    const combCreditors = partnerMetrics
-      .filter((p) => p.balance > 0.01)
-      .map((p) => ({ ...p, toReceive: p.balance }));
-    const combinedRecommendations = resolveDebts(combDebtors, combCreditors, 'all', 'Combined Net');
+    if (!isSoloMode) {
+      // a) Rent Debt Resolution:
+      const rentDebtors = partnerMetrics
+        .filter((p) => p.rent.balance < -0.01)
+        .map((p) => ({ ...p, owe: -p.rent.balance }));
+      const rentCreditors = partnerMetrics
+        .filter((p) => p.rent.balance > 0.01)
+        .map((p) => ({ ...p, toReceive: p.rent.balance }));
+      rentRecommendations = resolveDebts(rentDebtors, rentCreditors, 'rent', 'Rent Share');
+
+      // b) Expense Debt Resolution:
+      const expDebtors = partnerMetrics
+        .filter((p) => p.expense.balance < -0.01)
+        .map((p) => ({ ...p, owe: -p.expense.balance }));
+      const expCreditors = partnerMetrics
+        .filter((p) => p.expense.balance > 0.01)
+        .map((p) => ({ ...p, toReceive: p.expense.balance }));
+      expenseRecommendations = resolveDebts(expDebtors, expCreditors, 'expense', 'Expense Reimbursement');
+
+      // c) Combined recommendations
+      const combDebtors = partnerMetrics
+        .filter((p) => p.balance < -0.01)
+        .map((p) => ({ ...p, owe: -p.balance }));
+      const combCreditors = partnerMetrics
+        .filter((p) => p.balance > 0.01)
+        .map((p) => ({ ...p, toReceive: p.balance }));
+      combinedRecommendations = resolveDebts(combDebtors, combCreditors, 'all', 'Combined Net');
+    }
 
     return {
       partners: partnerMetrics,
+      formerPartners,
+      isSoloMode,
       totalRevenueCollected,
       totalExpensesPaid,
       realizedProfit,
@@ -315,7 +370,9 @@ class SettlementService {
     if (!partner) throw new Error('Partner not found');
 
     const balances = await this.getPartnerBalances();
-    const partnerMetric = balances.partners.find((p) => p.partnerId.toString() === partnerId.toString());
+    const partnerMetric =
+      balances.partners.find((p) => p.partnerId.toString() === partnerId.toString()) ||
+      balances.formerPartners.find((p) => p.partnerId.toString() === partnerId.toString());
 
     // Gather all ledger events for this partner
     const validRentals = await Rental.find({ status: { $ne: 'cancelled' } }).distinct('_id');

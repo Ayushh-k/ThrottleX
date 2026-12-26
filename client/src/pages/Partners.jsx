@@ -22,14 +22,18 @@ import {
   TrendingUp,
   TrendingDown,
   Bike as BikeIcon,
-  PieChart
+  PieChart,
+  UserMinus,
+  Archive,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import { api } from '../services/api';
 import { formatINR, formatDate, formatDateTime } from '../utils/formatters';
 import StatusBadge from '../components/StatusBadge';
 import { useAuth } from '../context/AuthContext';
 
-export default function Partners({ onNavigate, onTriggerAction, refreshKey }) {
+export default function Partners({ onNavigate, onTriggerAction, refreshKey, onPartnersChange }) {
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [capitalData, setCapitalData] = useState(null);
@@ -75,6 +79,12 @@ export default function Partners({ onNavigate, onTriggerAction, refreshKey }) {
   const [syncingOwnership, setSyncingOwnership] = useState(false);
   const [syncMessage, setSyncMessage] = useState('');
 
+  // Remove / Deactivate partner modal state
+  const [removeTargetPartner, setRemoveTargetPartner] = useState(null);
+  const [removingPartner, setRemovingPartner] = useState(false);
+  const [removeError, setRemoveError] = useState('');
+  const [showFormerPartners, setShowFormerPartners] = useState(false);
+
   useEffect(() => {
     loadAllData();
   }, [refreshKey]);
@@ -118,10 +128,27 @@ export default function Partners({ onNavigate, onTriggerAction, refreshKey }) {
       setNewPartnerPassword('');
       setNewPartnerInitialCapital('0');
       loadAllData();
+      if (onPartnersChange) onPartnersChange();
     } catch (err) {
       alert(err.message || 'Error adding partner.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleConfirmDeactivatePartner = async () => {
+    if (!removeTargetPartner) return;
+    try {
+      setRemovingPartner(true);
+      setRemoveError('');
+      await api.deactivatePartner(removeTargetPartner.partnerId);
+      setRemoveTargetPartner(null);
+      loadAllData();
+      if (onPartnersChange) onPartnersChange();
+    } catch (err) {
+      setRemoveError(err.message || 'Error removing partner.');
+    } finally {
+      setRemovingPartner(false);
     }
   };
 
@@ -219,21 +246,35 @@ export default function Partners({ onNavigate, onTriggerAction, refreshKey }) {
 
   const {
     partners = [],
+    formerPartners = [],
+    isSoloMode = false,
     realizedProfit = 0,
     totalRevenueCollected = 0,
     totalExpensesPaid = 0,
     totalCapitalInvested = 0,
     recommendations = []
   } = data || {};
+  const soloActive = isSoloMode || partners.length <= 1;
 
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold font-display text-white">Business Partners & Capital Tracking</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-bold font-display text-white">
+              {soloActive ? 'Ownership & Capital Tracking' : 'Business Partners & Capital Tracking'}
+            </h1>
+            {soloActive && (
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                Solo Owner Mode (100%)
+              </span>
+            )}
+          </div>
           <p className="text-xs text-slate-400">
-            Track capital equity, individual partner virtual wallets, cash positions, and profit distributions
+            {soloActive
+              ? 'You own 100% of the business. Use Add Partner anytime in the future to re-enable profit splitting.'
+              : 'Track capital equity, individual partner virtual wallets, cash positions, and profit distributions'}
           </p>
         </div>
 
@@ -615,7 +656,7 @@ export default function Partners({ onNavigate, onTriggerAction, refreshKey }) {
               </div>
 
               {/* Action row */}
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => handleOpenVirtualLedger(partner)}
@@ -623,18 +664,161 @@ export default function Partners({ onNavigate, onTriggerAction, refreshKey }) {
                 >
                   <History className="w-3.5 h-3.5 text-emerald-400" /> Virtual Ledger
                 </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('settlements')}
-                  className="flex-1 py-2 px-3 rounded-xl bg-brand-surface border border-brand-border hover:border-brand-orange/40 text-brand-orange text-xs font-semibold flex items-center justify-center gap-1.5 transition-all"
-                >
-                  <Scale className="w-3.5 h-3.5" /> Settle Balances
-                </button>
+                {!soloActive && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('settlements')}
+                    className="flex-1 py-2 px-3 rounded-xl bg-brand-surface border border-brand-border hover:border-brand-orange/40 text-brand-orange text-xs font-semibold flex items-center justify-center gap-1.5 transition-all"
+                  >
+                    <Scale className="w-3.5 h-3.5" /> Settle Balances
+                  </button>
+                )}
+                {user?.role === 'owner' && partner.userRole !== 'owner' && partners.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRemoveError('');
+                      setRemoveTargetPartner(partner);
+                    }}
+                    className="py-2 px-3 rounded-xl bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all"
+                    title="Deactivate partner and revoke login access"
+                  >
+                    <UserMinus className="w-3.5 h-3.5" /> Remove
+                  </button>
+                )}
               </div>
             </div>
           );
         })}
       </div>
+
+      {/* Former / Archived Partners Section (Read-only History) */}
+      {formerPartners.length > 0 && (
+        <div className="rounded-2xl bg-brand-card border border-brand-border overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setShowFormerPartners(!showFormerPartners)}
+            className="w-full p-4 flex items-center justify-between text-left hover:bg-white/[0.02] transition-colors"
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-xl bg-slate-500/10 border border-slate-500/20 text-slate-400">
+                <Archive className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-slate-200">
+                  Former Partners (Archive) — {formerPartners.length}
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  Deactivated partner accounts kept read-only so past rentals and receipts stay intact
+                </p>
+              </div>
+            </div>
+            {showFormerPartners ? (
+              <ChevronUp className="w-4 h-4 text-slate-400" />
+            ) : (
+              <ChevronDown className="w-4 h-4 text-slate-400" />
+            )}
+          </button>
+
+          {showFormerPartners && (
+            <div className="p-4 pt-0 grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-brand-border/50 mt-2 pt-4">
+              {formerPartners.map((fp) => (
+                <div
+                  key={fp.partnerId}
+                  className="p-4 rounded-xl bg-brand-surface/60 border border-brand-border/60 space-y-3 opacity-85"
+                >
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="font-bold text-slate-200 text-sm">{fp.name}</p>
+                      <p className="text-[11px] text-slate-500">
+                        {fp.email || 'No email'} {fp.archivedAt ? `• Archived ${formatDate(fp.archivedAt)}` : ''}
+                      </p>
+                    </div>
+                    <StatusBadge status="inactive" />
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-[11px]">
+                    <div className="p-2 rounded-lg bg-brand-dark/60 border border-white/5">
+                      <span className="text-slate-500 block">Collected</span>
+                      <span className="font-bold text-slate-200">{formatINR(fp.totalCollected || 0)}</span>
+                    </div>
+                    <div className="p-2 rounded-lg bg-brand-dark/60 border border-white/5">
+                      <span className="text-slate-500 block">Expenses Paid</span>
+                      <span className="font-bold text-slate-200">{formatINR(fp.totalExpensesPaid || 0)}</span>
+                    </div>
+                    <div className="p-2 rounded-lg bg-brand-dark/60 border border-white/5">
+                      <span className="text-slate-500 block">Capital</span>
+                      <span className="font-bold text-slate-200">{formatINR(fp.totalInvested || 0)}</span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenVirtualLedger(fp)}
+                    className="w-full py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <History className="w-3.5 h-3.5 text-slate-400" /> View Archived Ledger
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Remove / Deactivate Partner Confirmation Modal */}
+      {removeTargetPartner && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-modal-backdrop">
+          <div className="relative w-full max-w-md bg-brand-card border border-brand-border rounded-2xl shadow-2xl overflow-hidden animate-mac-modal">
+            <div className="p-5 border-b border-brand-border bg-brand-surface flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                  <UserMinus className="w-5 h-5" />
+                </div>
+                <h3 className="text-base font-bold text-white">Remove Partner</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRemoveTargetPartner(null)}
+                className="p-1.5 text-slate-400 hover:text-white rounded-lg bg-white/5"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-5 space-y-4 text-xs">
+              <p className="text-slate-300 leading-relaxed">
+                Are you sure you want to remove <strong className="text-white">{removeTargetPartner.name}</strong> from active partners?
+              </p>
+              <ul className="space-y-1.5 text-slate-400 list-disc pl-4">
+                <li>Their login account will be <strong className="text-rose-300">revoked immediately</strong>.</li>
+                <li>All historical rentals, payments, and expenses remain <strong className="text-emerald-300">safely archived</strong>.</li>
+                <li>Remaining active ownership automatically rebalances to <strong className="text-white">100%</strong>.</li>
+                <li>If only you remain, the app switches to <strong className="text-emerald-300">Solo Owner Mode</strong>.</li>
+              </ul>
+              {removeError && (
+                <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" /> {removeError}
+                </div>
+              )}
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-brand-border">
+                <button
+                  type="button"
+                  onClick={() => setRemoveTargetPartner(null)}
+                  className="px-4 py-2 text-slate-300 hover:text-white rounded-lg bg-white/5"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={removingPartner}
+                  onClick={handleConfirmDeactivatePartner}
+                  className="px-4 py-2 font-bold bg-rose-600 hover:bg-rose-500 text-white rounded-xl transition-all disabled:opacity-50"
+                >
+                  {removingPartner ? 'Removing...' : 'Confirm & Archive'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* =========================================================================
           Virtual Ledger Timeline Modal
@@ -1067,7 +1251,7 @@ export default function Partners({ onNavigate, onTriggerAction, refreshKey }) {
                   type="text"
                   value={loginModalPassword}
                   onChange={(e) => setLoginModalPassword(e.target.value)}
-                  placeholder="e.g. akshit@tx123 (minimum 6 characters)"
+                  placeholder="e.g. partner@tx123 (minimum 6 characters)"
                   className="w-full px-3 py-2 rounded-lg border border-brand-border bg-brand-surface text-white font-mono text-sm"
                   required
                 />

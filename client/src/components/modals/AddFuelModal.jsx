@@ -191,7 +191,8 @@ export default function AddFuelModal({ isOpen, onClose, onSuccess, preselectedBi
             </div>
           </div>
 
-          {/* Paid By Partner Buttons */}
+          {/* Paid By Partner Buttons - Hidden automatically in Solo Mode */}
+          {partners.length > 1 && (
           <div className="p-3.5 rounded-xl bg-brand-surface border border-brand-border space-y-2">
             <label className="text-[11px] font-bold text-brand-orange uppercase tracking-wider block">
               Paid By (Which Partner paid out-of-pocket?) *
@@ -217,6 +218,7 @@ export default function AddFuelModal({ isOpen, onClose, onSuccess, preselectedBi
               })}
             </div>
           </div>
+          )}
 
           <div>
             <label className="text-xs font-semibold text-slate-300 block mb-1">Fuel Station</label>

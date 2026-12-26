@@ -50,7 +50,7 @@ async function ensureOwnerAccount() {
         name: 'Ayush kamboj',
         email,
         phone: '9690259628',
-        sharePercentage: 50,
+        sharePercentage: 100,
         status: 'active',
         notes: 'Owner / Managing Partner'
       });

@@ -14,7 +14,7 @@ import {
 import { api } from '../services/api';
 import { formatINR, formatDate } from '../utils/formatters';
 
-export default function Settlements({ onTriggerAction, refreshKey }) {
+export default function Settlements({ onNavigate, onTriggerAction, refreshKey }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('rent'); // 'rent' | 'expense' | 'combined'
@@ -39,6 +39,7 @@ export default function Settlements({ onTriggerAction, refreshKey }) {
   const { balances = {}, history = [] } = data || {};
   const {
     partners = [],
+    isSoloMode = false,
     totalRevenueCollected = 0,
     totalExpensesPaid = 0,
     realizedProfit = 0,
@@ -46,6 +47,32 @@ export default function Settlements({ onTriggerAction, refreshKey }) {
     expenseRecommendations = [],
     recommendations = []
   } = balances;
+
+  if (!loading && (isSoloMode || partners.length <= 1)) {
+    return (
+      <div className="space-y-6 animate-fade-in">
+        <div className="p-8 rounded-2xl bg-brand-card border border-brand-border text-center space-y-4">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+            <CheckCircle2 className="w-7 h-7 text-emerald-400" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold font-display text-white">Solo Owner Mode Active</h1>
+            <p className="text-xs text-slate-400 max-w-md mx-auto mt-1">
+              You currently own 100% of the business. Partner settlements are automatically turned off until you add another active partner.
+            </p>
+          </div>
+          {onNavigate && (
+            <button
+              onClick={() => onNavigate('partners')}
+              className="px-4 py-2 text-xs font-bold bg-brand-orange hover:bg-brand-orange-hover text-white rounded-xl shadow-glow-sm inline-flex items-center gap-1.5"
+            >
+              Manage Partners / Ownership <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   const filteredHistory = history.filter((s) => {
     if (historyFilter === 'all') return true;

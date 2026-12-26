@@ -28,6 +28,10 @@ exports.login = async (req, res) => {
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
 
+    if (user.role !== 'owner' && user.partnerId && user.partnerId.status === 'inactive') {
+      return res.status(403).json({ message: 'This partner account has been deactivated. Contact the owner.' });
+    }
+
     const token = generateToken(user);
 
     return res.json({

@@ -5,7 +5,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 
 export default function SettingsPage({ refreshKey }) {
-  const { isDark, toggleTheme } = useTheme();
+  const { isDark, setTheme, palette, setPalette, palettes } = useTheme();
   const { user } = useAuth();
   const [settings, setSettings] = useState({
     businessName: 'THROTTLEX',
@@ -144,20 +144,62 @@ export default function SettingsPage({ refreshKey }) {
           </div>
         </div>
 
-        {/* Theme Preferences */}
-        <div className="p-6 rounded-2xl bg-brand-card border border-brand-border flex items-center justify-between">
-          <div>
-            <h3 className="text-base font-bold font-display text-white">Visual Appearance</h3>
-            <p className="text-xs text-slate-400">Toggle between Dark Motorcycle Charcoal and Clean Light mode</p>
+        {/* Visual Appearance — Dark/Light + Corbel Color Palettes */}
+        <div className="p-6 rounded-[22px] cb-pane space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="text-base font-bold font-display text-white">Visual Appearance</h3>
+              <p className="text-xs text-slate-400">Applies immediately across website and mobile app</p>
+            </div>
+            <div className="inline-flex items-center p-1 rounded-full bg-brand-surface border border-brand-border self-start sm:self-auto">
+              <button
+                type="button"
+                onClick={() => setTheme('light')}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                  !isDark ? 'bg-brand-orange text-white shadow-sm' : 'text-slate-400 hover:text-[var(--cb-text)]'
+                }`}
+              >
+                <Sun className="w-3.5 h-3.5" /> Light
+              </button>
+              <button
+                type="button"
+                onClick={() => setTheme('dark')}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                  isDark ? 'bg-brand-orange text-white shadow-sm' : 'text-slate-400 hover:text-[var(--cb-text)]'
+                }`}
+              >
+                <Moon className="w-3.5 h-3.5" /> Dark
+              </button>
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="px-4 py-2 text-xs font-semibold rounded-xl bg-white/5 border border-brand-border hover:bg-white/10 text-white flex items-center gap-2"
-          >
-            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-sky-400" />}
-            {isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-          </button>
+
+          <div className="border-t border-brand-border/60 pt-4">
+            <p className="text-xs font-semibold text-slate-300 mb-3">Color Palette</p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+              {palettes.map((p) => {
+                const active = palette === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setPalette(p.id)}
+                    className={`flex items-center gap-2.5 p-2 rounded-2xl border text-xs font-semibold transition-all ${
+                      active
+                        ? 'border-brand-orange bg-brand-surface ring-1 ring-brand-orange'
+                        : 'border-brand-border bg-brand-surface/50 hover:bg-brand-surface'
+                    }`}
+                  >
+                    <span className="grid grid-cols-2 w-8 h-8 rounded-lg overflow-hidden shrink-0 border border-black/10">
+                      {p.swatches.map((c) => (
+                        <i key={c} style={{ background: c }} />
+                      ))}
+                    </span>
+                    <span className="truncate text-[var(--cb-text)]">{p.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {user?.role === 'owner' && (

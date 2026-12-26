@@ -166,6 +166,7 @@ export const api = {
   getPartnerWallet: (id) => request(`/partners/${id}/wallet`),
   createPartner: (payload) => request('/partners', { method: 'POST', body: JSON.stringify(payload) }),
   updatePartner: (id, payload) => request(`/partners/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  deactivatePartner: (id) => request(`/partners/${id}/deactivate`, { method: 'POST' }),
   setPartnerLoginAccess: (id, payload) => request(`/partners/${id}/login-access`, { method: 'POST', body: JSON.stringify(payload) }),
 
   // Capital & Investment Tracking

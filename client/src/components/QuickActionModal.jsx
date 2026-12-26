@@ -1,10 +1,10 @@
 import React from 'react';
 import { X, CalendarPlus, Receipt, Bike, UserPlus, CreditCard, Scale } from 'lucide-react';
 
-export default function QuickActionModal({ isOpen, onClose, onSelectAction }) {
+export default function QuickActionModal({ isOpen, onClose, onSelectAction, isSoloMode = false }) {
   if (!isOpen) return null;
 
-  const actions = [
+  const allActions = [
     {
       id: 'new_rental',
       title: 'New Rental',
@@ -48,6 +48,10 @@ export default function QuickActionModal({ isOpen, onClose, onSelectAction }) {
       color: 'bg-purple-500/10 text-purple-400 border-purple-500/20 hover:border-purple-400'
     }
   ];
+
+  const actions = isSoloMode
+    ? allActions.filter((a) => a.id !== 'record_settlement')
+    : allActions;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-modal-backdrop overflow-hidden">

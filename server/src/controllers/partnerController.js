@@ -192,8 +192,21 @@ exports.updatePartner = async (req, res) => {
     const partner = await Partner.findById(req.params.id);
     if (!partner) return res.status(404).json({ message: 'Partner not found.' });
 
-    const updates = req.body;
-    Object.assign(partner, updates);
+    const { status, name, email, phone, sharePercentage, initialCapital, notes, avatar } = req.body;
+
+    if (status === 'inactive') {
+      req.params.id = partner._id.toString();
+      return exports.deactivatePartner(req, res);
+    }
+
+    if (name !== undefined) partner.name = name.trim();
+    if (email !== undefined) partner.email = email.trim().toLowerCase();
+    if (phone !== undefined) partner.phone = phone.trim();
+    if (sharePercentage !== undefined) partner.sharePercentage = Number(sharePercentage);
+    if (initialCapital !== undefined) partner.initialCapital = Number(initialCapital);
+    if (notes !== undefined) partner.notes = notes;
+    if (avatar !== undefined) partner.avatar = avatar;
+    if (status === 'active') partner.status = 'active';
     await partner.save();
 
     await ledgerService.recordAudit({
@@ -208,6 +221,90 @@ exports.updatePartner = async (req, res) => {
     return res.json({ message: 'Partner updated successfully.', partner });
   } catch (err) {
     return res.status(500).json({ message: 'Error updating partner.' });
+  }
+};
+
+exports.deactivatePartner = async (req, res) => {
+  try {
+    const partner = await Partner.findById(req.params.id);
+    if (!partner) return res.status(404).json({ message: 'Partner not found.' });
+
+    if (partner.status === 'inactive') {
+      return res.json({ message: `${partner.name} is already inactive/archived.`, partner });
+    }
+
+    // Protect owner account from accidental deactivation
+    const ownerUser = await User.findOne({
+      role: 'owner',
+      $or: [
+        { partnerId: partner._id },
+        ...(partner.email ? [{ email: partner.email.toLowerCase().trim() }] : [])
+      ]
+    });
+    if (ownerUser) {
+      return res.status(400).json({ message: 'Cannot remove or deactivate the owner account.' });
+    }
+
+    const activePartners = await Partner.find({ status: 'active' });
+    if (activePartners.length <= 1) {
+      return res.status(400).json({ message: 'Cannot remove the last remaining active partner.' });
+    }
+
+    // Soft-deactivate partner so all historical payments/expenses/rentals keep valid references
+    partner.status = 'inactive';
+    partner.sharePercentage = 0;
+    partner.userId = undefined;
+    await partner.save();
+
+    // Revoke / remove linked non-owner User login account(s)
+    const userFilter = {
+      role: { $ne: 'owner' },
+      $or: [
+        { partnerId: partner._id },
+        ...(partner.email ? [{ email: partner.email.toLowerCase().trim() }] : [])
+      ]
+    };
+    const deletedUsers = await User.deleteMany(userFilter);
+
+    // Rebalance remaining active partners to sum cleanly to 100% (100% for solo owner)
+    const remaining = await Partner.find({ status: 'active' });
+    if (remaining.length === 1) {
+      remaining[0].sharePercentage = 100;
+      await remaining[0].save();
+    } else if (remaining.length > 1) {
+      const totalRemaining = remaining.reduce((sum, p) => sum + (p.sharePercentage || 0), 0);
+      let runningTotal = 0;
+      for (let i = 0; i < remaining.length; i++) {
+        if (i === remaining.length - 1) {
+          remaining[i].sharePercentage = Number(Math.max(0, 100 - runningTotal).toFixed(2));
+        } else {
+          const share = totalRemaining > 0
+            ? Number((((remaining[i].sharePercentage || 0) / totalRemaining) * 100).toFixed(2))
+            : Number((100 / remaining.length).toFixed(2));
+          remaining[i].sharePercentage = share;
+          runningTotal += share;
+        }
+        await remaining[i].save();
+      }
+    }
+
+    await ledgerService.recordAudit({
+      action: 'PARTNER_DEACTIVATED',
+      entityType: 'Partner',
+      entityId: partner._id,
+      userId: req.user?._id,
+      userName: req.user?.name || 'Owner',
+      details: `Deactivated/archived former partner ${partner.name}, revoked ${deletedUsers.deletedCount || 0} login account(s), and rebalanced remaining active partner share(s) to 100%.`
+    });
+
+    return res.json({
+      message: `${partner.name} has been removed and archived. Login access revoked and remaining ownership updated to 100%.`,
+      partner,
+      isSoloMode: remaining.length <= 1
+    });
+  } catch (err) {
+    console.error('deactivatePartner error:', err);
+    return res.status(500).json({ message: 'Error removing partner.' });
   }
 };
 

@@ -189,7 +189,8 @@ export default function AddMaintenanceModal({ isOpen, onClose, onSuccess, presel
             </div>
           </div>
 
-          {/* Paid By Partner - Responsive Touch Buttons */}
+          {/* Paid By Partner - Hidden automatically in Solo Mode */}
+          {partners.length > 1 && (
           <div className="p-3.5 rounded-xl bg-brand-surface border border-brand-border space-y-2">
             <label className="text-[11px] font-bold text-brand-orange uppercase tracking-wider block">
               Paid By (Which Partner paid out-of-pocket?) *
@@ -215,6 +216,7 @@ export default function AddMaintenanceModal({ isOpen, onClose, onSuccess, presel
               })}
             </div>
           </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>

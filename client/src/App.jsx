@@ -9,6 +9,7 @@ import { api } from './services/api';
 // Navigation & Components
 import Sidebar from './components/Sidebar';
 import Navbar from './components/Navbar';
+import { CorbelMesh } from './components/ui/corbel-primitives';
 import GlobalSearchModal from './components/GlobalSearchModal';
 import NotificationDrawer from './components/NotificationDrawer';
 import QuickActionModal from './components/QuickActionModal';
@@ -100,19 +101,26 @@ export default function App() {
   const [isAddMaintenanceOpen, setIsAddMaintenanceOpen] = useState(false);
   const [maintPreselectedBikeId, setMaintPreselectedBikeId] = useState(null);
 
-  // Partner Quick Balance
+  // Partner Quick Balance & Automatic Solo Mode
   const [partnerBalance, setPartnerBalance] = useState(null);
+  const [isSoloMode, setIsSoloMode] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated) {
       api.getPartners()
         .then((res) => {
-          if (res?.partners && user) {
-            const myBal = res.partners.find(
+          const activeList = res?.partners || [];
+          const solo = res?.isSoloMode ?? activeList.length <= 1;
+          setIsSoloMode(solo);
+
+          if (activeList.length && user) {
+            const myBal = activeList.find(
               (p) => (p.email && p.email.toLowerCase() === user.email?.toLowerCase()) ||
                      (p.name && p.name.toLowerCase() === user.name?.toLowerCase())
             );
-            if (myBal) setPartnerBalance(myBal);
+            setPartnerBalance(solo ? null : (myBal || null));
+          } else {
+            setPartnerBalance(null);
           }
         })
         .catch(() => {});
@@ -371,8 +379,9 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen w-full flex bg-brand-dark text-slate-100 font-sans overflow-hidden">
-      {/* Sidebar Navigation */}
+    <div className="relative isolate h-screen w-full flex bg-brand-dark text-[var(--cb-text)] font-sans overflow-hidden">
+      <CorbelMesh />
+      {/* Desktop Floating Pill Dock + Full Slide-over Drawer */}
       <Sidebar
         currentTab={currentTab}
         onSelectTab={(tab) => {
@@ -381,13 +390,21 @@ export default function App() {
           setCurrentTab(tab);
         }}
         isMobileOpen={isMobileSidebarOpen}
+        onOpenMobile={() => setIsMobileSidebarOpen(true)}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
+        isSoloMode={isSoloMode}
       />
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-        {/* Navbar */}
+        {/* Corbel Glass Top Header */}
         <Navbar
+          currentTab={currentTab}
+          onSelectTab={(tab) => {
+            if (tab === 'bikes') setSelectedBikeId(null);
+            if (tab === 'rentals') setSelectedRentalId(null);
+            setCurrentTab(tab);
+          }}
           onOpenSearch={() => setIsSearchOpen(true)}
           onOpenQuickAction={() => setIsQuickActionOpen(true)}
           onOpenNotifications={() => setIsNotificationsOpen(true)}
@@ -396,7 +413,7 @@ export default function App() {
         />
 
         {/* Dynamic Page Routing with Keep-Alive for Instant 0ms Back Navigation */}
-        <main className="flex-1 overflow-y-auto overscroll-contain p-3.5 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto pb-24 lg:pb-8">
+        <main className="flex-1 overflow-y-auto overscroll-contain p-3.5 sm:p-6 lg:pl-24 lg:pr-7 lg:py-6 max-w-[100rem] w-full mx-auto pb-28 lg:pb-10">
           <div key={currentTab} className="animate-page-enter">
             {visitedTabs.has('dashboard') && (
               <div className={currentTab === 'dashboard' ? 'block' : 'hidden'}>
@@ -404,6 +421,7 @@ export default function App() {
                   onNavigate={handleNavigate}
                   onTriggerAction={handleTriggerAction}
                   refreshKey={refreshKey}
+                  isSoloMode={isSoloMode}
                 />
               </div>
             )}
@@ -488,6 +506,7 @@ export default function App() {
                   onNavigate={handleNavigate}
                   onTriggerAction={handleTriggerAction}
                   refreshKey={refreshKey}
+                  onPartnersChange={triggerRefresh}
                 />
               </div>
             )}
@@ -495,6 +514,7 @@ export default function App() {
             {visitedTabs.has('settlements') && (
               <div className={currentTab === 'settlements' ? 'block' : 'hidden'}>
                 <Settlements
+                  onNavigate={handleNavigate}
                   onTriggerAction={handleTriggerAction}
                   refreshKey={refreshKey}
                 />
@@ -530,79 +550,67 @@ export default function App() {
           </div>
         </main>
 
-        {/* Mobile Sticky Bottom Navigation Bar */}
-        <nav
-          aria-label="Mobile Navigation"
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-brand-surface/95 backdrop-blur-xl border-t border-brand-border pb-[max(0.5rem,env(safe-area-inset-bottom))] px-3 pt-1.5 shadow-[0_-8px_25px_rgba(0,0,0,0.5)]"
-        >
-          <div className="flex items-center justify-around max-w-lg mx-auto">
-            {/* Dashboard */}
+        {/* Mobile Floating Corbel Pill Dock */}
+        <div className="lg:hidden fixed inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 flex justify-center px-3 pointer-events-none">
+          <nav
+            aria-label="Mobile Navigation"
+            className="pointer-events-auto flex items-center gap-1 rounded-full p-1.5 backdrop-blur-2xl"
+            style={{
+              background: 'var(--cb-dock)',
+              color: 'var(--cb-on-dock)',
+              boxShadow: 'inset 0 0 0 1px var(--cb-rim), 0 18px 36px -12px rgba(0,0,0,0.65)'
+            }}
+          >
             <button
               onClick={() => setCurrentTab('dashboard')}
-              className={`flex flex-col items-center justify-center flex-1 py-1 min-h-[48px] rounded-xl transition-all ${
-                currentTab === 'dashboard'
-                  ? 'text-brand-orange font-bold'
-                  : 'text-slate-400 hover:text-white'
-              }`}
+              aria-label="Dashboard"
+              aria-current={currentTab === 'dashboard' ? 'page' : undefined}
+              className="cb-dock-btn"
             >
-              <LayoutDashboard className={`w-5 h-5 ${currentTab === 'dashboard' ? 'stroke-[2.5]' : ''}`} />
-              <span className="text-[10px] mt-0.5">Dashboard</span>
+              <LayoutDashboard className="w-[18px] h-[18px]" />
             </button>
 
-            {/* Rentals */}
             <button
               onClick={() => {
                 setSelectedRentalId(null);
                 setCurrentTab('rentals');
               }}
-              className={`flex flex-col items-center justify-center flex-1 py-1 min-h-[48px] rounded-xl transition-all ${
-                currentTab === 'rentals' || currentTab === 'rental-detail'
-                  ? 'text-brand-orange font-bold'
-                  : 'text-slate-400 hover:text-white'
-              }`}
+              aria-label="Rentals"
+              aria-current={currentTab === 'rentals' || currentTab === 'rental-detail' ? 'page' : undefined}
+              className="cb-dock-btn"
             >
-              <CalendarDays className={`w-5 h-5 ${currentTab === 'rentals' || currentTab === 'rental-detail' ? 'stroke-[2.5]' : ''}`} />
-              <span className="text-[10px] mt-0.5">Rentals</span>
+              <CalendarDays className="w-[18px] h-[18px]" />
             </button>
 
-            {/* Center Quick Action Floating Action Button */}
-            <div className="flex flex-col items-center justify-center flex-1 -mt-5">
-              <button
-                onClick={() => setIsQuickActionOpen(true)}
-                className="w-12 h-12 rounded-full bg-brand-orange hover:bg-orange-600 text-white shadow-glow flex items-center justify-center active:scale-95 transition-transform border-2 border-brand-surface"
-                aria-label="Quick Actions"
-              >
-                <Plus className="w-6 h-6 stroke-[3]" />
-              </button>
-              <span className="text-[10px] text-brand-orange font-bold mt-1">Actions</span>
-            </div>
+            <button
+              onClick={() => setIsQuickActionOpen(true)}
+              className="mx-1 w-11 h-11 rounded-full bg-brand-orange hover:bg-brand-orange-hover text-white shadow-glow flex items-center justify-center active:scale-90 transition-transform"
+              aria-label="Quick Actions"
+            >
+              <Plus className="w-5 h-5 stroke-[2.75]" />
+            </button>
 
-            {/* Bikes */}
             <button
               onClick={() => {
                 setSelectedBikeId(null);
                 setCurrentTab('bikes');
               }}
-              className={`flex flex-col items-center justify-center flex-1 py-1 min-h-[48px] rounded-xl transition-all ${
-                currentTab === 'bikes' || currentTab === 'bike-profile'
-                  ? 'text-brand-orange font-bold'
-                  : 'text-slate-400 hover:text-white'
-              }`}
+              aria-label="Bikes"
+              aria-current={currentTab === 'bikes' || currentTab === 'bike-profile' ? 'page' : undefined}
+              className="cb-dock-btn"
             >
-              <Bike className={`w-5 h-5 ${currentTab === 'bikes' || currentTab === 'bike-profile' ? 'stroke-[2.5]' : ''}`} />
-              <span className="text-[10px] mt-0.5">Bikes</span>
+              <Bike className="w-[18px] h-[18px]" />
             </button>
 
-            {/* More / Menu Drawer */}
             <button
               onClick={() => setIsMobileSidebarOpen(true)}
-              className="flex flex-col items-center justify-center flex-1 py-1 min-h-[48px] rounded-xl text-slate-400 hover:text-white transition-all"
+              aria-label="More pages"
+              className="cb-dock-btn"
             >
-              <Menu className="w-5 h-5" />
-              <span className="text-[10px] mt-0.5">More</span>
+              <Menu className="w-[18px] h-[18px]" />
             </button>
-          </div>
-        </nav>
+          </nav>
+        </div>
       </div>
 
       {/* Global Modals */}
@@ -622,6 +630,7 @@ export default function App() {
         isOpen={isQuickActionOpen}
         onClose={() => setIsQuickActionOpen(false)}
         onSelectAction={handleTriggerAction}
+        isSoloMode={isSoloMode}
       />
 
       {/* Action Modals */}

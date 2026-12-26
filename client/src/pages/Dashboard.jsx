@@ -52,7 +52,7 @@ import { useAuth } from '../context/AuthContext';
 
 const PIE_COLORS = ['#FF5500', '#38BDF8', '#34D399', '#FBBF24', '#A78BFA', '#F43F5E', '#94A3B8'];
 
-export default function Dashboard({ onNavigate, onTriggerAction, refreshKey }) {
+export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isSoloMode = false }) {
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -103,11 +103,12 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey }) {
   }
 
   const { summary = {}, cashFlow = null, analytics = {}, bikeCards = [], partnerSummary = {}, recentTransactions = [] } = data || {};
+  const soloActive = isSoloMode || (partnerSummary.partners?.length || 0) <= 1;
 
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Welcome & Quick Greeting Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-r from-brand-card via-brand-surface to-brand-card border border-brand-border">
+      <div className="cb-pane flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-widest text-brand-orange">
             THROTTLEX • OWN THE ROAD.
@@ -116,7 +117,9 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey }) {
             Good day, {user?.name?.split(' ')[0] || 'Partner'} 👋
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Rental business operations are healthy. Here is your unified revenue & partner settlement position.
+            {soloActive
+              ? 'Solo owner mode active — full fleet revenue, expenses, and profit overview.'
+              : 'Rental business operations are healthy. Here is your unified revenue & partner settlement position.'}
           </p>
         </div>
 
@@ -134,18 +137,21 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey }) {
           >
             + Add Expense
           </button>
-          <button
-            onClick={() => onTriggerAction('record_settlement')}
-            className="px-3 py-2 text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-brand-border rounded-xl transition-all"
-          >
-            Settle Partners
-          </button>
+          {!soloActive && (
+            <button
+              onClick={() => onTriggerAction('record_settlement')}
+              className="px-3 py-2 text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-brand-border rounded-xl transition-all"
+            >
+              Settle Partners
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Primary Financial Performance (Spacious 4-column layout preventing truncation on laptops) */}
+      {/* Primary Financial Performance (Corbel Solid Tiles) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <MetricCard
+          tone="sky"
           title="Total Revenue"
           value={formatINR(summary.totalRevenue)}
           subtitle={`${summary.totalRentalCount || 0} Total Trips`}
@@ -153,6 +159,7 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey }) {
           accent="orange"
         />
         <MetricCard
+          tone="coral"
           title="Total Expenses"
           value={formatINR(summary.totalExpenses)}
           subtitle="Fleet & maintenance"
@@ -160,6 +167,7 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey }) {
           accent="rose"
         />
         <MetricCard
+          tone="mint"
           title="Net Profit"
           value={formatINR(summary.netProfit)}
           subtitle={`${summary.profitMargin != null ? summary.profitMargin : 0}% Net Margin`}
@@ -169,6 +177,7 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey }) {
           accent="emerald"
         />
         <MetricCard
+          tone="lemon"
           title="Receivable"
           value={formatINR(summary.totalReceivable)}
           subtitle="Customer pending"
@@ -178,15 +187,17 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey }) {
       </div>
 
       {/* Fleet Operations & Settlement Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-        <MetricCard
-          title="Partner Debt"
-          value={formatINR(summary.amountPayable)}
-          subtitle="Needs settlement"
-          icon={Scale}
-          accent="orange"
-          onClick={() => onNavigate('settlements')}
-        />
+      <div className={`grid grid-cols-1 ${soloActive ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-3 sm:gap-4`}>
+        {!soloActive && (
+          <MetricCard
+            title="Partner Debt"
+            value={formatINR(summary.amountPayable)}
+            subtitle="Needs settlement"
+            icon={Scale}
+            accent="orange"
+            onClick={() => onNavigate('settlements')}
+          />
+        )}
         <MetricCard
           title="Active Rentals"
           value={summary.activeRentals || 0}
@@ -325,19 +336,21 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey }) {
                   {formatINR(cashFlow.totalLiquidCash || 0)}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowHoldings(!showHoldings)}
-                className="px-3 py-1.5 text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-300 rounded-xl border border-brand-border flex items-center gap-1.5 transition-all"
-              >
-                <span>{showHoldings ? 'Hide Holdings' : 'Who Holds What?'}</span>
-                {showHoldings ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-              </button>
+              {!soloActive && (
+                <button
+                  type="button"
+                  onClick={() => setShowHoldings(!showHoldings)}
+                  className="px-3 py-1.5 text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-300 rounded-xl border border-brand-border flex items-center gap-1.5 transition-all"
+                >
+                  <span>{showHoldings ? 'Hide Holdings' : 'Who Holds What?'}</span>
+                  {showHoldings ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                </button>
+              )}
             </div>
           </div>
 
-          {/* 5 Core Cash Position Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          {/* Core Cash Position Cards */}
+          <div className={`grid grid-cols-2 sm:grid-cols-2 ${soloActive ? 'lg:grid-cols-4' : 'lg:grid-cols-5'} gap-3`}>
             {/* 1. Cash in Hand */}
             <div
               onClick={() => {
@@ -437,29 +450,31 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey }) {
               </div>
             </div>
 
-            {/* 5. Partner Payable */}
-            <div
-              onClick={() => {
-                setActiveCashModal('partner_payable');
-              }}
-              className="p-4 rounded-xl bg-brand-surface border border-rose-500/30 bg-rose-500/[0.03] hover:border-rose-500/60 hover:bg-rose-500/[0.06] space-y-1.5 relative overflow-hidden cursor-pointer transition-all hover:scale-[1.02] group shadow-sm"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold text-rose-300 flex items-center gap-1.5">
-                  <Scale className="w-4 h-4 text-rose-400" /> Partner Payable
-                </span>
-                <span className="text-[10px] text-rose-400/80 group-hover:text-rose-300 font-medium flex items-center gap-0.5 transition-colors">
-                  Settle <ArrowUpRight className="w-3 h-3" />
-                </span>
+            {/* 5. Partner Payable (Multi-partner only) */}
+            {!soloActive && (
+              <div
+                onClick={() => {
+                  setActiveCashModal('partner_payable');
+                }}
+                className="p-4 rounded-xl bg-brand-surface border border-rose-500/30 bg-rose-500/[0.03] hover:border-rose-500/60 hover:bg-rose-500/[0.06] space-y-1.5 relative overflow-hidden cursor-pointer transition-all hover:scale-[1.02] group shadow-sm"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold text-rose-300 flex items-center gap-1.5">
+                    <Scale className="w-4 h-4 text-rose-400" /> Partner Payable
+                  </span>
+                  <span className="text-[10px] text-rose-400/80 group-hover:text-rose-300 font-medium flex items-center gap-0.5 transition-colors">
+                    Settle <ArrowUpRight className="w-3 h-3" />
+                  </span>
+                </div>
+                <p className="text-xl font-bold font-display text-rose-400">
+                  {formatINR(cashFlow.partnerPayable || 0)}
+                </p>
+                <div className="flex items-center justify-between text-[10px] text-rose-300/70">
+                  <span>Settlements owed</span>
+                  <span className="text-[9px] text-rose-400 font-mono font-semibold bg-rose-500/10 px-1.5 py-0.2 rounded border border-rose-500/20">TAP TO SETTLE</span>
+                </div>
               </div>
-              <p className="text-xl font-bold font-display text-rose-400">
-                {formatINR(cashFlow.partnerPayable || 0)}
-              </p>
-              <div className="flex items-center justify-between text-[10px] text-rose-300/70">
-                <span>Settlements owed</span>
-                <span className="text-[9px] text-rose-400 font-mono font-semibold bg-rose-500/10 px-1.5 py-0.2 rounded border border-rose-500/20">TAP TO SETTLE</span>
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Expandable "Who is holding what cash?" breakdown */}
@@ -492,7 +507,7 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey }) {
       )}
 
       {/* Partner Balance & Splitwise Settlement Recommendation Box */}
-      {partnerSummary.recommendations && partnerSummary.recommendations.length > 0 && (
+      {!soloActive && partnerSummary.recommendations && partnerSummary.recommendations.length > 0 && (
         <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-brand-orange/15 via-brand-card to-brand-card border border-brand-orange/40 shadow-glow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <div className="p-3 rounded-xl bg-brand-orange/20 text-brand-orange shrink-0">
@@ -771,9 +786,10 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey }) {
         </div>
       </div>
 
-      {/* Bottom Grid: Partner Balances & Recent Transactions */}
+      {/* Bottom Grid: Partner Balances (Multi-partner only) & Recent Transactions */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Partner Balances Snapshot */}
+        {!soloActive && (
         <div className="p-5 rounded-2xl bg-brand-card dark:bg-brand-card border border-brand-border flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <div>
@@ -835,9 +851,10 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey }) {
             Record Partner Settlement
           </button>
         </div>
+        )}
 
         {/* Recent Transactions Feed */}
-        <div className="lg:col-span-2 p-5 rounded-2xl bg-brand-card dark:bg-brand-card border border-brand-border flex flex-col">
+        <div className={`${soloActive ? 'lg:col-span-3' : 'lg:col-span-2'} p-5 rounded-2xl bg-brand-card dark:bg-brand-card border border-brand-border flex flex-col`}>
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-base font-bold font-display text-white">Recent Financial Ledger</h3>

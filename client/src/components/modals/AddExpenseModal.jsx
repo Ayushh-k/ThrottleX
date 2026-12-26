@@ -242,7 +242,8 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, preselecte
               </div>
             </div>
 
-            {/* Paid By Partner - Mobile Responsive Button Cards */}
+            {/* Paid By Partner - Hidden automatically in Solo Mode (auto-selected) */}
+            {partners.length > 1 && (
             <div className="p-3.5 rounded-xl bg-brand-surface border border-brand-border space-y-2">
               <label className="text-[11px] font-bold text-brand-orange uppercase tracking-wider block">
                 Paid By (Which Partner paid out-of-pocket?) *
@@ -276,6 +277,7 @@ export default function AddExpenseModal({ isOpen, onClose, onSuccess, preselecte
                 })}
               </div>
             </div>
+            )}
 
             {/* Payment Method & Odometer */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
