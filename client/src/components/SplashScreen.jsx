@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { LoadingAnimation } from './ui/loading-animation';
 import { useTheme } from '../context/ThemeContext';
-import { BIKE_FRAMES } from '../data/bikeFrames';
+import { BIKE_FRAMES } from './ui/bike-frames';
 
 const THROTTLEX_ROWS = [
   [['THROTTLE'], ['X', 'frame']],
