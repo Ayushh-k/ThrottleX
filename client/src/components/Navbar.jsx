@@ -66,22 +66,39 @@ export default function Navbar({
         <button
           type="button"
           onClick={() => onSelectTab && onSelectTab('dashboard')}
-          className="hidden sm:inline-flex items-center gap-2.5 shrink-0 text-left"
+          className="hidden sm:inline-flex items-center gap-2.5 shrink-0 text-left group"
         >
           <span
-            className="w-9 h-9 rounded-xl flex items-center justify-center p-1.5"
-            style={{ background: 'var(--cb-pill)', color: 'var(--cb-on-pill)' }}
+            className="w-9 h-9 rounded-xl flex items-center justify-center p-1.5 border transition-transform group-hover:scale-105"
+            style={{
+              background: isDark ? 'rgba(255,255,255,0.06)' : '#14171c',
+              borderColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(20,23,28,0.2)'
+            }}
           >
-            <img src="/logo-x.png" alt="THROTTLEX" className="w-5 h-5 object-contain" />
+            <img src="/logo-x.png" alt="THROTTLEX" className="w-6 h-6 object-contain drop-shadow-[0_0_8px_rgba(255,85,0,0.45)]" />
           </span>
           <span className="leading-tight hidden xl:block">
-            <b className="font-display font-bold text-sm tracking-tight block text-[var(--cb-text)]">
-              THROTTLEX
+            <b className="font-display font-extrabold text-sm tracking-wider block text-[var(--cb-text)]">
+              THROTTLE<span className="text-brand-orange">X</span>
             </b>
-            <small className="text-[10px] text-[var(--cb-faint)] uppercase tracking-wider">
+            <small className="text-[10px] text-[var(--cb-faint)] uppercase tracking-[0.2em]">
               Own The Road
             </small>
           </span>
+        </button>
+
+        {/* Mobile Brand Logo */}
+        <button
+          type="button"
+          onClick={() => onSelectTab && onSelectTab('dashboard')}
+          className="sm:hidden w-9 h-9 rounded-xl flex items-center justify-center p-1.5 border shrink-0"
+          style={{
+            background: isDark ? 'rgba(255,255,255,0.06)' : '#14171c',
+            borderColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(20,23,28,0.2)'
+          }}
+          aria-label="THROTTLEX Home"
+        >
+          <img src="/logo-x.png" alt="THROTTLEX" className="w-5 h-5 object-contain" />
         </button>
 
         {/* Mobile Search Pill */}

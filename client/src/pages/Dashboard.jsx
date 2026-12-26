@@ -49,6 +49,12 @@ import MetricCard from '../components/MetricCard';
 import StatusBadge from '../components/StatusBadge';
 import SkeletonLoader from '../components/SkeletonLoader';
 import { useAuth } from '../context/AuthContext';
+import {
+  CorbelFleetGauge,
+  CorbelRevenueChart,
+  CorbelBookingHeatmap,
+  CorbelBookingsDonut
+} from '../components/ui/corbel-charts';
 
 const PIE_COLORS = ['#FF5500', '#38BDF8', '#34D399', '#FBBF24', '#A78BFA', '#F43F5E', '#94A3B8'];
 
@@ -102,7 +108,7 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
     );
   }
 
-  const { summary = {}, cashFlow = null, analytics = {}, bikeCards = [], partnerSummary = {}, recentTransactions = [] } = data || {};
+  const { summary = {}, cashFlow = null, analytics = {}, corbel = {}, bikeCards = [], partnerSummary = {}, recentTransactions = [] } = data || {};
   const soloActive = isSoloMode || (partnerSummary.partners?.length || 0) <= 1;
 
   return (
@@ -214,6 +220,25 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
           accent="emerald"
           onClick={() => onNavigate('bikes')}
         />
+      </div>
+
+      {/* Corbel Core Analytics Suite (100% Real ThrottleX Data) */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5">
+        <div className="xl:col-span-4 min-w-0 flex flex-col">
+          <CorbelFleetGauge
+            fleetScore={corbel.fleetScore}
+            onViewFleet={() => onNavigate('bikes')}
+          />
+        </div>
+        <div className="xl:col-span-8 min-w-0">
+          <CorbelRevenueChart monthlyRevenue={corbel.monthlyRevenue} />
+        </div>
+        <div className="xl:col-span-7 min-w-0">
+          <CorbelBookingHeatmap heatmap={corbel.heatmap} />
+        </div>
+        <div className="xl:col-span-5 min-w-0">
+          <CorbelBookingsDonut bookingMix={corbel.bookingMix} />
+        </div>
       </div>
 
       {/* Rent Income vs Spending Tracker (Tracks operating disbursements paid from collected rent) */}

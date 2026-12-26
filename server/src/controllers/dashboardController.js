@@ -83,6 +83,104 @@ exports.getDashboardData = async (req, res) => {
     const alerts = await notificationService.refreshSystemAlerts();
     const unreadAlertsCount = alerts.filter((a) => !a.isRead).length;
 
+    // 8. Corbel Analytics Data (100% Real MongoDB Rentals & Fleet Metrics)
+    const allValidRentals = await Rental.find({ status: { $ne: 'cancelled' } })
+      .select('startDate totalAmount amountPaid rentalType status')
+      .lean();
+
+    const curYear = now.getFullYear();
+    const prevYear = curYear - 1;
+    const revCur = Array(12).fill(0);
+    const revPrev = Array(12).fill(0);
+    const tripsCur = Array(12).fill(0);
+    const tripsPrev = Array(12).fill(0);
+
+    // 4 time-slots x 7 weekdays (Mon=0..Sun=6), adjusted to IST (+5:30)
+    const heatmap = [
+      Array(7).fill(0), // 6 AM - 10 AM
+      Array(7).fill(0), // 10 AM - 2 PM
+      Array(7).fill(0), // 2 PM - 6 PM
+      Array(7).fill(0)  // 6 PM - 11 PM (and overnight)
+    ];
+
+    let dailyCount = 0;
+    let hourlyCount = 0;
+    let otherCount = 0;
+
+    allValidRentals.forEach((r) => {
+      const dt = new Date(r.startDate);
+      if (Number.isNaN(dt.getTime())) return;
+
+      // IST offset (+330 min) for realistic India pickup heatmap
+      const ist = new Date(dt.getTime() + 330 * 60 * 1000);
+      const yr = ist.getUTCFullYear();
+      const mo = ist.getUTCMonth();
+      const amt = Number(r.totalAmount || 0);
+
+      if (yr === curYear) {
+        revCur[mo] += amt;
+        tripsCur[mo] += 1;
+      } else if (yr === prevYear) {
+        revPrev[mo] += amt;
+        tripsPrev[mo] += 1;
+      }
+
+      const jsDay = ist.getUTCDay(); // 0=Sun..6=Sat
+      const col = jsDay === 0 ? 6 : jsDay - 1; // 0=Mon..6=Sun
+      const hr = ist.getUTCHours();
+      const row = hr < 10 ? 0 : hr < 14 ? 1 : hr < 18 ? 2 : 3;
+      heatmap[row][col] += 1;
+
+      const rt = (r.rentalType || '').toLowerCase();
+      if (rt === 'hourly') hourlyCount += 1;
+      else if (rt === 'daily' || rt === 'weekly' || rt === 'monthly') dailyCount += 1;
+      else otherCount += 1;
+    });
+
+    const totalFleetCount = Math.max(1, bikes.length);
+    const activeCount = bikes.filter((b) => b.status === 'rented').length;
+    const utilRate = Math.min(100, Math.round((activeCount / totalFleetCount) * 100));
+    const margin = Math.max(0, Math.min(100, Number(financialOverview.profitMargin || 0)));
+    const totalRevAll = Number(financialOverview.totalRevenue || 0);
+    const totalRecAll = Number(financialOverview.totalReceivable || 0);
+    const collectionRate = totalRevAll > 0 ? Math.max(0, Math.min(100, Math.round(((totalRevAll - totalRecAll) / totalRevAll) * 100))) : 100;
+    const fleetScore = Math.max(
+      0,
+      Math.min(100, Math.round(utilRate * 0.35 + margin * 0.35 + collectionRate * 0.3))
+    );
+
+    const corbel = {
+      monthlyRevenue: {
+        year: curYear,
+        prevYear,
+        current: revCur.map((v) => Math.round(v)),
+        previous: revPrev.map((v) => Math.round(v)),
+        tripsCurrent: tripsCur,
+        tripsPrevious: tripsPrev
+      },
+      heatmap,
+      bookingMix: {
+        total: allValidRentals.length,
+        parts: [
+          { label: 'Daily / Multi-day', value: dailyCount },
+          { label: 'Hourly Trips', value: hourlyCount },
+          { label: 'Custom / Other', value: otherCount }
+        ].filter((p) => p.value > 0)
+      },
+      fleetScore: {
+        score: fleetScore,
+        utilization: utilRate,
+        collectionRate,
+        headline:
+          fleetScore >= 75
+            ? 'Fleet performing strongly'
+            : fleetScore >= 45
+            ? 'Healthy steady operations'
+            : 'Room to boost bookings',
+        note: `${activeCount}/${bikes.length} bikes currently on road · ${collectionRate}% payments collected${partnerData.isSoloMode ? ' · Solo Owner Mode' : ''}.`
+      }
+    };
+
     return res.json({
       summary: {
         ...financialOverview,
@@ -90,9 +188,11 @@ exports.getDashboardData = async (req, res) => {
       },
       cashFlow,
       analytics,
+      corbel,
       bikeCards,
       partnerSummary: {
         partners: partnerData.partners,
+        isSoloMode: partnerData.isSoloMode,
         realizedProfit: partnerData.realizedProfit,
         recommendations: partnerData.recommendations
       },

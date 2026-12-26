@@ -1,4 +1,6 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   LayoutDashboard,
   CalendarDays,
@@ -64,13 +66,18 @@ export default function Sidebar({
       <div className="h-16 flex items-center justify-between px-5 border-b border-brand-border">
         <div className="flex items-center gap-2.5">
           <span
-            className="w-9 h-9 rounded-xl flex items-center justify-center p-1.5 shrink-0"
-            style={{ background: 'var(--cb-pill)', color: 'var(--cb-on-pill)' }}
+            className="w-9 h-9 rounded-xl flex items-center justify-center p-1.5 shrink-0 border"
+            style={{
+              background: isDark ? 'rgba(255,255,255,0.06)' : '#14171c',
+              borderColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(20,23,28,0.2)'
+            }}
           >
-            <img src="/logo-x.png" alt="THROTTLEX" className="w-5 h-5 object-contain" />
+            <img src="/logo-x.png" alt="THROTTLEX" className="w-6 h-6 object-contain drop-shadow-[0_0_8px_rgba(255,85,0,0.45)]" />
           </span>
           <div className="leading-tight">
-            <p className="font-display font-bold tracking-tight text-sm text-[var(--cb-text)]">THROTTLEX</p>
+            <p className="font-display font-extrabold tracking-wider text-sm text-[var(--cb-text)]">
+              THROTTLE<span className="text-brand-orange">X</span>
+            </p>
             <p className="text-[10px] text-[var(--cb-faint)]">
               {isSoloMode ? 'Solo Owner Mode' : 'Fleet Operations'}
             </p>
@@ -204,18 +211,34 @@ export default function Sidebar({
         </nav>
       </div>
 
-      {/* Slide-over Full Navigation Drawer (Mobile + Desktop All Pages) */}
-      {isMobileOpen && (
-        <div className="fixed inset-0 z-50 flex">
-          <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-modal-backdrop"
-            onClick={onCloseMobile}
-          />
-          <div className="relative w-72 max-w-[82vw] h-full z-10 shadow-2xl">
-            {drawerContent}
-          </div>
-        </div>
-      )}
+      {/* Slide-over Full Navigation Drawer via Portal (Never clipped on Web/Android) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {isMobileOpen && (
+              <div className="fixed inset-0 z-[120] flex">
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="fixed inset-0 bg-black/65 backdrop-blur-sm"
+                  onClick={onCloseMobile}
+                />
+                <motion.div
+                  initial={{ x: '-100%' }}
+                  animate={{ x: 0 }}
+                  exit={{ x: '-100%' }}
+                  transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative w-72 max-w-[84vw] h-full z-10 shadow-2xl"
+                >
+                  {drawerContent}
+                </motion.div>
+              </div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
     </>
   );
 }

@@ -9,12 +9,17 @@ import {
   EyeOff,
   Loader2,
   X,
-  HelpCircle
+  HelpCircle,
+  Sun,
+  Moon
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
+import { CorbelMesh } from '../components/ui/corbel-primitives';
 
 export default function Login() {
   const { login } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const [email, setEmail] = useState(() => localStorage.getItem('throttlex_remember_email') || '');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(() => Boolean(localStorage.getItem('throttlex_remember_email')));
@@ -65,39 +70,47 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#080A0F] text-white flex flex-col justify-between relative overflow-hidden font-sans selection:bg-brand-orange selection:text-white">
-      {/* Subtle Ambient Lighting Effects (Non-distracting, dark & automotive) */}
-      <div className="absolute -top-32 -left-32 w-[34rem] h-[34rem] bg-brand-orange/[0.04] rounded-full blur-[128px] pointer-events-none" />
-      <div className="absolute -bottom-32 -right-32 w-[38rem] h-[38rem] bg-[#1F2942]/20 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute top-1/2 left-1/3 -translate-y-1/2 w-[28rem] h-[28rem] bg-brand-orange/[0.02] rounded-full blur-[100px] pointer-events-none" />
+    <div className="relative isolate min-h-screen bg-brand-dark text-[var(--cb-text)] flex flex-col justify-between overflow-hidden font-sans selection:bg-brand-orange selection:text-white">
+      {/* Corbel Ambient Drifting Mesh Background */}
+      <CorbelMesh />
 
-      {/* Subtle Automotive Carbon/Speedline Grid Texture */}
-      <div
-        className="absolute inset-0 opacity-[0.025] pointer-events-none"
-        style={{
-          backgroundImage: `radial-gradient(rgba(255, 255, 255, 0.2) 1px, transparent 1px)`,
-          backgroundSize: '24px 24px'
-        }}
-      />
+      {/* Top-right Theme Toggle */}
+      <button
+        type="button"
+        onClick={toggleTheme}
+        title={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}
+        className="fixed top-4 right-4 z-30 w-10 h-10 rounded-full flex items-center justify-center border border-brand-border backdrop-blur-xl transition-transform active:scale-90"
+        style={{ background: 'var(--cb-glass-2)', color: 'var(--cb-text)' }}
+      >
+        {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-sky-500" />}
+      </button>
 
       {/* Main Split-Screen Container */}
       <div className="relative z-10 w-full min-h-screen flex flex-col lg:grid lg:grid-cols-12">
         {/* =========================================================================
             LEFT COLUMN (DESKTOP: ~58% split, Hidden on Mobile/Tablet)
            ========================================================================= */}
-        <div className="hidden lg:flex lg:col-span-7 flex-col justify-between p-12 xl:p-16 border-r border-brand-border/40 relative bg-gradient-to-br from-[#0B0F17]/80 via-[#080A0F]/60 to-transparent">
-          {/* Top Brand Identity: Directly on Background (No surrounding box container) */}
+        <div className="hidden lg:flex lg:col-span-7 flex-col justify-between p-12 xl:p-16 border-r border-brand-border/50 relative">
+          {/* Top Brand Identity */}
           <div className="flex items-center gap-3.5">
-            <img
-              src="/logo-x.png"
-              alt="THROTTLEX"
-              className="w-10 h-10 object-contain drop-shadow-[0_0_12px_rgba(255,85,0,0.35)]"
-            />
+            <span
+              className="w-11 h-11 rounded-2xl flex items-center justify-center p-2 border"
+              style={{
+                background: isDark ? 'rgba(255,255,255,0.06)' : '#14171c',
+                borderColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(20,23,28,0.2)'
+              }}
+            >
+              <img
+                src="/logo-x.png"
+                alt="THROTTLEX"
+                className="w-7 h-7 object-contain drop-shadow-[0_0_12px_rgba(255,85,0,0.4)]"
+              />
+            </span>
             <div>
-              <div className="text-2xl font-black font-display tracking-wider text-white flex items-center leading-none">
+              <div className="text-2xl font-black font-display tracking-wider text-[var(--cb-text)] flex items-center leading-none">
                 THROTTLE<span className="text-brand-orange">X</span>
               </div>
-              <p className="text-[9px] tracking-[0.25em] text-slate-400 font-bold uppercase mt-1">
+              <p className="text-[9px] tracking-[0.25em] text-[var(--cb-faint)] font-bold uppercase mt-1">
                 OWN THE ROAD.
               </p>
             </div>
@@ -126,7 +139,7 @@ export default function Login() {
 
             {/* Static Visual System Card */}
             <div className="pt-1">
-              <div className="relative bg-brand-surface/75 border border-brand-border/80 rounded-2xl p-6 shadow-card-dark backdrop-blur-sm max-w-md overflow-hidden">
+              <div className="cb-pane relative p-6 max-w-md overflow-hidden">
                 {/* Subtle Decorative Road / Racing Lines (Purely Decorative, Minimal Automotive) */}
                 <svg
                   className="absolute right-0 bottom-0 w-64 h-36 opacity-[0.14] pointer-events-none"
@@ -201,30 +214,38 @@ export default function Login() {
         <div className="flex-1 lg:col-span-5 flex flex-col justify-center items-center px-4 sm:px-8 lg:px-12 py-12 relative z-20">
           {/* Mobile / Tablet Header (Visible only on < lg screens) */}
           <div className="lg:hidden text-center mb-6 space-y-1.5">
-            <img
-              src="/logo-x.png"
-              alt="THROTTLEX"
-              className="w-12 h-12 object-contain mx-auto drop-shadow-[0_0_14px_rgba(255,85,0,0.35)]"
-            />
-            <div className="text-2xl font-black font-display tracking-wider text-white">
+            <span
+              className="w-14 h-14 rounded-2xl inline-flex items-center justify-center p-2 border mx-auto"
+              style={{
+                background: isDark ? 'rgba(255,255,255,0.06)' : '#14171c',
+                borderColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(20,23,28,0.2)'
+              }}
+            >
+              <img
+                src="/logo-x.png"
+                alt="THROTTLEX"
+                className="w-9 h-9 object-contain drop-shadow-[0_0_14px_rgba(255,85,0,0.45)]"
+              />
+            </span>
+            <div className="text-2xl font-black font-display tracking-wider text-[var(--cb-text)]">
               THROTTLE<span className="text-brand-orange">X</span>
             </div>
-            <p className="text-[10px] tracking-[0.25em] text-slate-400 font-bold uppercase">
+            <p className="text-[10px] tracking-[0.25em] text-[var(--cb-faint)] font-bold uppercase">
               OWN THE ROAD.
             </p>
-            <p className="text-[11px] text-slate-400 font-normal pt-0.5">
+            <p className="text-[11px] text-[var(--cb-muted)] font-normal pt-0.5">
               A smarter way to manage your rental operations.
             </p>
           </div>
 
-          {/* Clean, Premium Login Card */}
-          <div className="w-full max-w-[420px] bg-brand-surface/90 border border-brand-border rounded-2xl p-7 sm:p-9 shadow-2xl backdrop-blur-md space-y-6">
+          {/* Clean, Premium Corbel Glass Login Card */}
+          <div className="cb-pane w-full max-w-[420px] p-7 sm:p-9 space-y-6 rounded-[26px]">
             {/* Header Text */}
             <div className="space-y-1.5">
-              <h2 className="text-2xl font-bold font-display tracking-tight text-white">
+              <h2 className="text-2xl font-bold font-display tracking-tight text-[var(--cb-text)]">
                 Welcome back
               </h2>
-              <p className="text-xs sm:text-sm text-slate-400 leading-normal">
+              <p className="text-xs sm:text-sm text-[var(--cb-muted)] leading-normal">
                 Sign in to manage your THROTTLEX rental operations.
               </p>
             </div>
