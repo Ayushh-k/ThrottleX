@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { LoadingAnimation } from './ui/loading-animation';
 import { useTheme } from '../context/ThemeContext';
+import { BIKE_FRAMES } from '../data/bikeFrames';
 
 const THROTTLEX_ROWS = [
   [['THROTTLE'], ['X', 'frame']],
@@ -24,10 +25,11 @@ export default function SplashScreen({ onSkip }) {
         cta="Enter Garage"
         loadingLabel="Starting your fleet"
         readyLabel="Fleet ready"
-        size={0.5}
+        size={0.58}
         spread={1}
         showReveal={true}
         autoplay={true}
+        frames={BIKE_FRAMES}
         colors={colors}
         onComplete={onSkip}
         className="h-screen w-screen"

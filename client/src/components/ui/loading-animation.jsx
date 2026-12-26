@@ -167,7 +167,8 @@ export function mountLoadingAnimation(root, opts = {}) {
   const loadLabel = q(".la-load b");
   const barBlocks = [...root.querySelectorAll(".la-bar i")];
 
-  const packed = opts.frames && opts.frames.length ? opts.frames : BUILTIN_FRAMES;
+  const hasCustomFrames = Boolean(opts.frames && opts.frames.length);
+  const packed = hasCustomFrames ? opts.frames : BUILTIN_FRAMES;
   const box = { x0: GW, y0: GH, x1: 0, y1: 0 };
   const frames = packed.map((b64) => {
     const bin = atob(b64);
@@ -333,7 +334,7 @@ export function mountLoadingAnimation(root, opts = {}) {
       for (let x = 0; x < GW; x++) {
         const i = y * GW + x;
         if (!(mix && hsh(x, y) < mix ? b[i] : a[i])) continue;
-        if (y > box.y1 - FADE_ROWS && hsh(x * 7 + 3, y * 11 + 5) > (box.y1 - y + 1) / (FADE_ROWS + 1)) continue;
+        if (!hasCustomFrames && y > box.y1 - FADE_ROWS && hsh(x * 7 + 3, y * 11 + 5) > (box.y1 - y + 1) / (FADE_ROWS + 1)) continue;
         let lp = 0;
         if (p > 0) {
           lp = clamp(p * 1.5 - hsh(x * 3 + 1, y * 5 + 2) * 0.5);
