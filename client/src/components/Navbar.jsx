@@ -8,13 +8,16 @@ import {
   LogOut,
   Menu,
   Scale,
-  Grid2x2
+  Grid2x2,
+  Camera,
+  UserCog
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useNotifications } from '../context/NotificationContext';
 import { formatINR } from '../utils/formatters';
 import { CorbelPillTabs } from './ui/corbel-primitives';
+import EditProfileModal from './modals/EditProfileModal';
 
 const HEADER_TABS = [
   { id: 'dashboard', label: 'Dashboard' },
@@ -37,6 +40,8 @@ export default function Navbar({
   const { toggleTheme, isDark } = useTheme();
   const { unreadCount } = useNotifications();
   const [profileOpen, setProfileOpen] = useState(false);
+  const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [autoOpenPhotoPicker, setAutoOpenPhotoPicker] = useState(false);
 
   const activePillTab =
     currentTab === 'bike-profile'
@@ -257,13 +262,40 @@ export default function Navbar({
                   </span>
                 </div>
 
+                <div className="py-2 space-y-1 border-b border-brand-border/60">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      setAutoOpenPhotoPicker(true);
+                      setEditProfileOpen(true);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-[var(--cb-text)] hover:bg-[var(--cb-well)] transition-colors"
+                  >
+                    <Camera className="w-4 h-4 text-brand-orange shrink-0" />
+                    <span>{user?.avatar ? 'Change Profile Photo' : 'Add Profile Photo'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      setAutoOpenPhotoPicker(false);
+                      setEditProfileOpen(true);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-[var(--cb-text)] hover:bg-[var(--cb-well)] transition-colors"
+                  >
+                    <UserCog className="w-4 h-4 text-sky-500 shrink-0" />
+                    <span>Edit Profile</span>
+                  </button>
+                </div>
+
                 <div className="pt-2">
                   <button
                     onClick={() => {
                       setProfileOpen(false);
                       logout();
                     }}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-xs font-bold text-rose-400 hover:text-white bg-rose-500/10 hover:bg-rose-500/20 active:scale-95 rounded-xl border border-rose-500/20 transition-all text-center"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] text-xs font-bold text-rose-500 hover:text-white bg-rose-500/10 hover:bg-rose-500 transition-all rounded-xl border border-rose-500/20 text-center"
                   >
                     <LogOut className="w-4 h-4" /> Sign Out
                   </button>
@@ -273,6 +305,15 @@ export default function Navbar({
           )}
         </div>
       </div>
+
+      <EditProfileModal
+        isOpen={editProfileOpen}
+        autoOpenPicker={autoOpenPhotoPicker}
+        onClose={() => {
+          setEditProfileOpen(false);
+          setAutoOpenPhotoPicker(false);
+        }}
+      />
     </header>
   );
 }

@@ -502,39 +502,120 @@
   opacity: 1;
 }
 
-/* Light-mode readable headings on glass surfaces (avoids touching colored buttons) */
-html.light .bg-brand-card h1,
-html.light .bg-brand-card h2,
-html.light .bg-brand-card h3,
-html.light .bg-brand-surface h1,
-html.light .bg-brand-surface h2,
-html.light .bg-brand-surface h3,
-html.light main > div > div > h1,
-html.light .bg-brand-card .text-white,
-html.light .bg-brand-surface .text-white {
+/* Light-mode readable headings, body text, accents & subtle surfaces across all pages */
+html.light .text-white:not(.bg-brand-orange):not(.bg-emerald-600):not(.bg-rose-600):not(.bg-purple-600):not(.bg-amber-600):not(.bg-sky-600):not(.bg-blue-600):not(.bg-black),
+html.light .text-slate-100,
+html.light .text-slate-200 {
   color: var(--cb-text);
 }
-html.light .bg-brand-card .text-slate-300,
-html.light .bg-brand-surface .text-slate-300,
-html.light .bg-brand-card .text-slate-400,
-html.light .bg-brand-surface .text-slate-400 {
+html.light .text-slate-300,
+html.light .text-slate-400 {
   color: var(--cb-muted);
 }
+html.light .text-slate-500 {
+  color: #52606d;
+}
+html.light .hover\:text-white:hover:not(.bg-brand-orange):not(.bg-emerald-600):not(.bg-rose-600):not(.bg-purple-600):not(.bg-amber-600):not(.bg-sky-600):not(.bg-blue-600) {
+  color: var(--cb-text);
+}
+
+/* Deepen semantic accent colors for crisp Light Mode readability */
+html.light .text-emerald-300,
+html.light .text-emerald-400 { color: #047857; }
+html.light .text-rose-300,
+html.light .text-rose-400 { color: #be123c; }
+html.light .text-amber-300,
+html.light .text-amber-400 { color: #b45309; }
+html.light .text-sky-300,
+html.light .text-sky-400,
+html.light .text-blue-300,
+html.light .text-blue-400 { color: #0369a1; }
+html.light .text-purple-300,
+html.light .text-purple-400 { color: #6d28d9; }
+html.light .text-orange-300,
+html.light .text-orange-400 { color: #c2410c; }
+
+/* Make translucent dark-mode utility pills/borders visible on Light Mode glass */
+html.light .bg-white\/5,
+html.light .bg-white\/\[0\.03\],
+html.light .bg-white\/\[0\.04\] {
+  background-color: rgba(15, 23, 42, 0.055);
+}
+html.light .bg-white\/10,
+html.light .hover\:bg-white\/10:hover,
+html.light .hover\:bg-white\/5:hover {
+  background-color: rgba(15, 23, 42, 0.09);
+}
+html.light .border-white\/5,
+html.light .border-white\/10,
+html.light .border-white\/\[0\.06\] {
+  border-color: rgba(15, 23, 42, 0.13);
+}
+
+/* Light-mode inputs, selects, textareas */
+html.light input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html.light select,
+html.light textarea {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.16);
+  color: #14202a;
+}
+html.light input::placeholder,
+html.light textarea::placeholder {
+  color: #64748b;
+}
+
+/* Keep white text crisp inside dark cards, tooltips, modals & solid action buttons */
+html.light .cb-ocean-card,
+html.light .cb-ocean-card .text-white,
+html.light .cb-ocean-card h2,
+html.light .cb-ocean-card h3,
+html.light .cb-ocean-card p,
+html.light .cb-ocean-card button {
+  color: #f3f7f8;
+}
+html.light .cb-ocean-card .text-white\/70 { color: rgba(243, 247, 248, 0.78); }
+html.light .cb-ocean-card .text-white\/60 { color: rgba(243, 247, 248, 0.65); }
+html.light .cb-ocean-card .text-emerald-300 { color: #6ee7b7; }
+html.light .cb-tip,
+html.light .cb-tip * {
+  color: var(--cb-bg);
+}
+html.light .cb-tip .text-emerald-500 { color: #10b981; }
+html.light .cb-tip .text-rose-500 { color: #f43f5e; }
 
 /* Keep solid action buttons crisp white in light mode */
 html.light button.bg-brand-orange,
+html.light button.bg-brand-orange *,
 html.light button.bg-emerald-600,
+html.light button.bg-emerald-600 *,
 html.light button.bg-rose-600,
+html.light button.bg-rose-600 *,
 html.light button.bg-purple-600,
+html.light button.bg-purple-600 *,
 html.light button.bg-amber-600,
+html.light button.bg-amber-600 *,
 html.light button.bg-sky-600,
+html.light button.bg-sky-600 *,
 html.light button.bg-blue-600,
-html.light a.bg-brand-orange {
+html.light button.bg-blue-600 *,
+html.light a.bg-brand-orange,
+html.light a.bg-brand-orange * {
   color: #ffffff !important;
+}
+
+/* Keep floating dock icons crisp in light mode */
+html.light .cb-dock-btn,
+html.light .cb-dock-btn * {
+  color: var(--cb-on-dock);
+}
+html.light .cb-dock-btn .cb-tipr {
+  color: var(--cb-text);
 }
 
 /* Ensure Mono dark mode contrast on brand-orange primary buttons */
 :root[data-palette="mono"][data-theme="dark"] button.bg-brand-orange,
+:root[data-palette="mono"][data-theme="dark"] button.bg-brand-orange *,
 :root[data-palette="mono"][data-theme="dark"] .bg-brand-orange.text-white {
   color: #111111 !important;
 }

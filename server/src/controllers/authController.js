@@ -122,10 +122,10 @@ exports.updateProfile = async (req, res) => {
     const { name, phone, avatar, password } = req.body;
     const user = await User.findById(req.user._id);
 
-    if (name) user.name = name;
-    if (phone) user.phone = phone;
-    if (avatar) user.avatar = avatar;
-    if (password) user.password = password;
+    if (name !== undefined && name.trim()) user.name = name.trim();
+    if (phone !== undefined) user.phone = phone.trim();
+    if (avatar !== undefined) user.avatar = avatar;
+    if (password && password.trim()) user.password = password.trim();
 
     await user.save();
 
@@ -145,7 +145,8 @@ exports.updateProfile = async (req, res) => {
         email: user.email,
         role: user.role,
         avatar: user.avatar,
-        phone: user.phone
+        phone: user.phone,
+        partnerId: user.partnerId || null
       }
     });
   } catch (err) {
