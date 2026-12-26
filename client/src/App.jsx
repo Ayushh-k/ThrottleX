@@ -356,15 +356,15 @@ export default function App() {
     }
   };
 
-  // Ensure the animated THROTTLEX splash plays smoothly for ~1s on launch
+  // Play the pixel LoadingAnimation landing splash on launch (skippable anytime)
   const [minSplashDone, setMinSplashDone] = useState(false);
   useEffect(() => {
-    const t = setTimeout(() => setMinSplashDone(true), 1050);
+    const t = setTimeout(() => setMinSplashDone(true), 5200);
     return () => clearTimeout(t);
   }, []);
 
   if (loading || !minSplashDone) {
-    return <SplashScreen />;
+    return <SplashScreen onSkip={() => setMinSplashDone(true)} />;
   }
 
   if (!isAuthenticated) {
