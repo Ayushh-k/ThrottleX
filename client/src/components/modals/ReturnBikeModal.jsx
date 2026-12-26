@@ -319,9 +319,9 @@ export default function ReturnBikeModal({ isOpen, onClose, rental, onSuccess }) 
 
             {/* Auto Damage Detected Banner */}
             {hasNewDamage ? (
-              <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs space-y-1 animate-pulse">
+              <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs space-y-1">
                 <div className="flex items-center gap-1.5 font-bold text-rose-400">
-                  <ShieldAlert className="w-4 h-4" /> ⚠️ New Damage Detected!
+                  <ShieldAlert className="w-4 h-4" /> New Damage Detected
                 </div>
                 <p className="text-slate-200">
                   Deficiencies found that passed at handover: <strong>{newDamagesDetected.join(', ')}</strong>

@@ -1,77 +1,58 @@
 import React from 'react';
 
-const badgeStyles = {
-  // Bikes
+const STATUS_STYLES = {
   available: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-  rented: 'bg-orange-500/10 text-orange-400 border-orange-500/20',
+  rented: 'bg-brand-orange/10 text-brand-orange border-brand-orange/20',
   maintenance: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-  inactive: 'bg-slate-500/10 text-slate-400 border-slate-500/20',
-
-  // Rentals
-  active: 'bg-orange-500/10 text-orange-400 border-orange-500/30',
+  inactive: 'bg-white/5 text-slate-400 border-brand-border',
   upcoming: 'bg-sky-500/10 text-sky-400 border-sky-500/20',
+  active: 'bg-brand-orange/10 text-brand-orange border-brand-orange/20',
   returned: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-  overdue: 'bg-rose-500/10 text-rose-400 border-rose-500/30 font-semibold',
-  cancelled: 'bg-slate-500/10 text-slate-400 border-slate-500/20',
-
-  // Payment Status
+  completed: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+  overdue: 'bg-rose-500/10 text-rose-400 border-rose-500/25',
+  cancelled: 'bg-white/5 text-slate-400 border-brand-border',
   paid: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-  partially_paid: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+  partial: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
   pending: 'bg-rose-500/10 text-rose-400 border-rose-500/20',
-
-  // Partner status
+  settled: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
   receivable: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-  payable: 'bg-orange-500/10 text-orange-400 border-orange-500/20',
-  settled: 'bg-blue-500/10 text-blue-400 border-blue-500/20'
+  payable: 'bg-rose-500/10 text-rose-400 border-rose-500/20',
+  verified: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+  risk: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+  blocked: 'bg-rose-500/10 text-rose-400 border-rose-500/20'
 };
 
-const dotColors = {
-  available: 'bg-emerald-400',
-  rented: 'bg-orange-400 animate-pulse',
-  maintenance: 'bg-amber-400',
-  inactive: 'bg-slate-400',
-  active: 'bg-orange-400',
-  upcoming: 'bg-sky-400',
-  returned: 'bg-emerald-400',
-  overdue: 'bg-rose-400 animate-pulse',
-  cancelled: 'bg-slate-400',
-  paid: 'bg-emerald-400',
-  partially_paid: 'bg-amber-400',
-  pending: 'bg-rose-400',
-  receivable: 'bg-emerald-400',
-  payable: 'bg-orange-400',
-  settled: 'bg-blue-400'
-};
-
-const labels = {
+const LABELS = {
   available: 'Available',
-  rented: 'Rented',
-  maintenance: 'Maintenance',
+  rented: 'On Road',
+  maintenance: 'Service',
   inactive: 'Inactive',
-  active: 'Active',
   upcoming: 'Upcoming',
+  active: 'Active',
   returned: 'Returned',
+  completed: 'Completed',
   overdue: 'Overdue',
   cancelled: 'Cancelled',
   paid: 'Paid',
-  partially_paid: 'Partially Paid',
+  partial: 'Partial',
   pending: 'Pending',
-  receivable: 'To Receive',
-  payable: 'To Pay',
-  settled: 'Settled'
+  settled: 'Settled',
+  receivable: 'Receivable',
+  payable: 'Payable',
+  verified: 'Verified',
+  risk: 'High Risk',
+  blocked: 'Blocked'
 };
 
-export default function StatusBadge({ status, label, showDot = true, size = 'sm' }) {
-  const normalized = (status || '').toLowerCase().replace(' ', '_');
-  const style = badgeStyles[normalized] || 'bg-slate-500/10 text-slate-400 border-slate-500/20';
-  const dot = dotColors[normalized] || 'bg-slate-400';
-  const text = label || labels[normalized] || status;
-
-  const sizeClass = size === 'xs' ? 'text-[11px] px-2 py-0.5' : 'text-xs px-2.5 py-1';
+export default function StatusBadge({ status, label }) {
+  const key = (status || 'inactive').toLowerCase();
+  const style = STATUS_STYLES[key] || STATUS_STYLES.inactive;
+  const text = label || LABELS[key] || key.charAt(0).toUpperCase() + key.slice(1);
 
   return (
-    <span className={`inline-flex items-center gap-1.5 font-medium rounded-full border ${style} ${sizeClass}`}>
-      {showDot && <span className={`w-1.5 h-1.5 rounded-full ${dot}`} />}
+    <span
+      className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border whitespace-nowrap ${style}`}
+    >
       {text}
     </span>
   );

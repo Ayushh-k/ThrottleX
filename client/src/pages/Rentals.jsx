@@ -87,15 +87,15 @@ export default function Rentals({ onNavigate, onTriggerAction, refreshKey }) {
           <div className="flex items-center gap-1 p-1 rounded-xl bg-brand-card border border-brand-border text-xs overflow-x-auto">
             {[
               { id: 'all', label: 'All Plans' },
-              { id: 'daily', label: '📅 Daily' },
-              { id: 'hourly', label: '⏱️ Hourly' }
+              { id: 'daily', label: 'Daily' },
+              { id: 'hourly', label: 'Hourly' }
             ].map((item) => (
               <button
                 key={item.id}
                 onClick={() => setRentalTypeFilter(item.id)}
                 className={`px-3 py-1.5 rounded-lg font-semibold text-[11px] whitespace-nowrap transition-all ${
                   rentalTypeFilter === item.id
-                    ? 'bg-purple-600 text-white shadow-glow-sm'
+                    ? 'bg-white/15 text-white border border-white/15'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -111,17 +111,17 @@ export default function Rentals({ onNavigate, onTriggerAction, refreshKey }) {
           <div className="flex items-center gap-1 p-1 rounded-xl bg-brand-card border border-brand-border text-xs overflow-x-auto">
             {[
               { id: 'all', label: 'All Trips' },
-              { id: 'active', label: '🟢 Active' },
-              { id: 'overdue', label: '⚠️ Time Overdue' },
-              { id: 'returned', label: '✅ Returned' },
-              { id: 'upcoming', label: '📅 Upcoming' }
+              { id: 'active', label: 'Active' },
+              { id: 'overdue', label: 'Overdue' },
+              { id: 'returned', label: 'Returned' },
+              { id: 'upcoming', label: 'Upcoming' }
             ].map((st) => (
               <button
                 key={st.id}
                 onClick={() => setStatusFilter(st.id)}
                 className={`px-3 py-1.5 rounded-lg font-semibold text-[11px] whitespace-nowrap transition-all ${
                   statusFilter === st.id
-                    ? 'bg-brand-orange text-white shadow-glow-sm'
+                    ? 'bg-brand-orange text-white'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -134,15 +134,15 @@ export default function Rentals({ onNavigate, onTriggerAction, refreshKey }) {
           <div className="flex items-center gap-1 p-1 rounded-xl bg-brand-card border border-brand-border text-xs overflow-x-auto">
             {[
               { id: 'all', label: 'All Payments' },
-              { id: 'pending', label: '🔴 Payment Due' },
-              { id: 'paid', label: '🟢 Fully Paid' }
+              { id: 'pending', label: 'Payment Due' },
+              { id: 'paid', label: 'Fully Paid' }
             ].map((pt) => (
               <button
                 key={pt.id}
                 onClick={() => setPaymentFilter(pt.id)}
                 className={`px-3 py-1.5 rounded-lg font-semibold text-[11px] whitespace-nowrap transition-all ${
                   paymentFilter === pt.id
-                    ? 'bg-amber-500 text-slate-950 font-bold shadow-glow-sm'
+                    ? 'bg-white/15 text-white border border-white/15'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -374,7 +374,7 @@ export default function Rentals({ onNavigate, onTriggerAction, refreshKey }) {
                           className="px-2.5 py-1 text-[11px] font-bold text-brand-orange bg-brand-orange/15 hover:bg-brand-orange/25 rounded-lg border border-brand-orange/30"
                           title="View & Print Official Rental Agreement"
                         >
-                          Agr 📄
+                          Agreement
                         </button>
                         <button
                           onClick={() => onNavigate('rental-detail', r._id)}

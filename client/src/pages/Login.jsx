@@ -159,10 +159,10 @@ export default function Login() {
                   {/* Top Bar: THROTTLEX SYSTEM */}
                   <div className="flex items-center justify-between pb-3 border-b border-white/[0.06]">
                     <span className="text-xs font-mono font-bold tracking-widest text-slate-300 uppercase">
-                      THROTTLEX SYSTEM
+                      THROTTLEX
                     </span>
-                    <span className="text-[10px] font-mono tracking-wider text-brand-orange/80 uppercase">
-                      ENTERPRISE CORE
+                    <span className="text-[10px] font-mono tracking-wider text-slate-400 uppercase">
+                      FLEET PORTAL
                     </span>
                   </div>
 
@@ -204,7 +204,7 @@ export default function Login() {
           {/* Bottom Copyright */}
           <div className="text-[11px] text-slate-500 flex items-center justify-between">
             <span>© 2026 THROTTLEX. All rights reserved.</span>
-            <span className="font-mono text-slate-600">v2.4.0 • Enterprise Security</span>
+            <span className="font-mono text-slate-600">v2.4</span>
           </div>
         </div>
 

@@ -351,7 +351,7 @@ export default function RentalDetail({ rentalId, onBack, onTriggerAction, refres
               {returnInsp.confirmed ? (
                 returnInsp.damageDetected ? (
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 font-bold border border-rose-500/30">
-                    ⚠️ Damage Flagged
+                    Damage Flagged
                   </span>
                 ) : (
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold border border-emerald-500/30">

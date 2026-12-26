@@ -55,7 +55,7 @@ export default function Bikes({ onNavigate, onTriggerAction, refreshKey }) {
             </span>
           </div>
           <p className="text-xs text-slate-400">
-            Real-time motorcycle fleet metrics, AI health scores, tariffs, and unit profitability
+            Real-time motorcycle fleet metrics, health scores, tariffs, and unit profitability
           </p>
         </div>
 

@@ -249,12 +249,12 @@
   }
 }
 
-/* ── Corbel Ambient Mesh Background ── */
+/* ── Corbel Ambient Mesh Background (subtle & calm) ── */
 .cb-mesh i {
   position: absolute;
   border-radius: 50%;
-  filter: blur(70px);
-  opacity: 0.9;
+  filter: blur(85px);
+  opacity: 0.45;
   pointer-events: none;
 }
 .cb-mesh i:nth-child(1) {
@@ -731,6 +731,23 @@ button, a {
 
 .cb-noscroll { scrollbar-width: none; }
 .cb-noscroll::-webkit-scrollbar { display: none; }
+
+/* Global mobile anti-overflow guard for every card & flex container */
+main > div > div > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.cb-pane,
+.cb-tile,
+[class*="rounded-2xl"][class*="bg-brand-card"],
+[class*="rounded-xl"][class*="bg-brand-surface"] {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+.flex > * {
+  min-width: 0;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .cb-mesh i { animation: none; }

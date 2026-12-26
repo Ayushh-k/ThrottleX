@@ -561,7 +561,7 @@ export default function NewRentalModal({ isOpen, onClose, onSuccess, preselected
             {suggestedPmDate && (
               <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center justify-between gap-2">
                 <span>
-                  💡 Return time (<strong>{formatTime(eDate)}</strong>) is before start time. Did you mean <strong>{formatTime(suggestedPmDate)} (PM)</strong>?
+                  Return time (<strong>{formatTime(eDate)}</strong>) is before start time. Did you mean <strong>{formatTime(suggestedPmDate)} (PM)</strong>?
                 </span>
                 <button
                   type="button"
@@ -583,7 +583,7 @@ export default function NewRentalModal({ isOpen, onClose, onSuccess, preselected
               <div className="p-3 rounded-xl bg-brand-surface border border-brand-border flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="text-slate-400">
                   Plan: <strong className={isHourly ? 'text-purple-400 font-bold' : 'text-brand-orange font-bold'}>
-                    {isHourly ? '⏱️ Hourly Rental' : '📅 Day-Wise Rental'}
+                    {isHourly ? 'Hourly Rental' : 'Day-Wise Rental'}
                   </strong>
                 </span>
                 <span className="text-slate-400">
@@ -660,11 +660,11 @@ export default function NewRentalModal({ isOpen, onClose, onSuccess, preselected
                           <div className="font-bold text-white flex items-center gap-1.5">
                             {sc.name}
                             <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold">
-                              {sc.riskStatus === 'verified' ? '🟢 Verified' : sc.riskStatus || 'Verified'}
+                              {sc.riskStatus === 'verified' ? 'Verified' : sc.riskStatus || 'Verified'}
                             </span>
                           </div>
                           <div className="text-[11px] text-slate-400 font-mono">
-                            📞 {sc.phone} • DL: <strong className="text-slate-200">{sc.dlNumber || 'On file'}</strong>
+                            {sc.phone} · DL: <strong className="text-slate-200">{sc.dlNumber || 'On file'}</strong>
                           </div>
                         </div>
                       </div>
@@ -899,7 +899,7 @@ export default function NewRentalModal({ isOpen, onClose, onSuccess, preselected
             {Number(securityDeposit) > 0 && Number(initialPayment) === 0 && (
               <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex flex-wrap items-center justify-between gap-2">
                 <span>
-                  💡 <strong>Security Deposit: ₹{securityDeposit}</strong> entered, but <strong>Advance Rent is ₹0</strong> (Customer balance: <strong>₹{totalAmount}</strong>).
+                  <strong>Security Deposit: ₹{securityDeposit}</strong> entered, but <strong>Advance Rent is ₹0</strong> (Customer balance: <strong>₹{totalAmount}</strong>).
                 </span>
                 <button
                   type="button"

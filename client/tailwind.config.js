@@ -30,8 +30,8 @@ export default {
         display: ['Urbanist', 'Outfit', 'sans-serif']
       },
       boxShadow: {
-        'glow': '0 0 25px -5px rgba(255, 85, 0, 0.3)',
-        'glow-sm': '0 0 15px -3px rgba(255, 85, 0, 0.2)',
+        'glow': '0 4px 14px -4px rgba(0, 0, 0, 0.35)',
+        'glow-sm': '0 2px 8px -2px rgba(0, 0, 0, 0.25)',
         'card-dark': 'var(--cb-shadow)',
       }
     },

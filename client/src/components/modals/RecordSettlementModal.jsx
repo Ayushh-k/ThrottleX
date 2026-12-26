@@ -144,7 +144,7 @@ export default function RecordSettlementModal({
                     : 'bg-brand-surface border-brand-border text-slate-400 hover:text-white'
                 }`}
               >
-                <span>🟢</span> Rent Income Split
+                Rent Income Split
               </button>
               <button
                 type="button"
@@ -155,7 +155,7 @@ export default function RecordSettlementModal({
                     : 'bg-brand-surface border-brand-border text-slate-400 hover:text-white'
                 }`}
               >
-                <span>🔴</span> Expense Reimbursement
+                Expense Reimbursement
               </button>
             </div>
             <p className="text-[10px] text-slate-400 mt-1">

@@ -144,79 +144,128 @@ export default function Ledger({ refreshKey }) {
         </select>
       </div>
 
-      {/* Ledger Table */}
-      <div className="p-5 rounded-2xl bg-brand-card border border-brand-border overflow-hidden">
+      {/* Ledger Table / Mobile Cards */}
+      <div className="p-3.5 sm:p-5 rounded-2xl bg-brand-card border border-brand-border min-w-0 max-w-full overflow-hidden">
         {loading ? (
           <div className="py-20 text-center text-slate-400 text-xs">
             <div className="w-6 h-6 border-2 border-brand-orange border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-            Loading transaction ledger...
+            Loading transactions...
           </div>
         ) : transactions.length === 0 ? (
           <div className="py-16 text-center text-slate-400 text-xs">
-            <BookOpen className="w-10 h-10 mx-auto text-slate-600 mb-2" />
-            No ledger transactions matching the selected criteria.
+            <BookOpen className="w-8 h-8 mx-auto text-slate-500 mb-2" />
+            No transactions found.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-brand-border text-slate-400 uppercase text-[10px]">
-                  <th className="py-3 px-3">Date</th>
-                  <th className="py-3 px-3">Txn #</th>
-                  <th className="py-3 px-3">Type</th>
-                  <th className="py-3 px-3">Description</th>
-                  <th className="py-3 px-3">Motorcycle</th>
-                  <th className="py-3 px-3">Paid By</th>
-                  <th className="py-3 px-3">Received By</th>
-                  <th className="py-3 px-3">Mode</th>
-                  <th className="py-3 px-3 text-right">Amount</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-brand-border/40">
-                {transactions.map((t) => (
-                  <tr key={t._id} className="hover:bg-brand-surface/70 transition-colors">
-                    <td className="py-3 px-3 font-mono text-slate-300">{formatDate(t.date)}</td>
-                    <td className="py-3 px-3 font-mono text-slate-400 font-semibold">{t.transactionNumber}</td>
-                    <td className="py-3 px-3 uppercase font-semibold text-white">
-                      <span className="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px]">
-                        {t.type?.replace('_', ' ')}
-                      </span>
-                    </td>
-                    <td className="py-3 px-3 font-semibold text-white max-w-xs truncate">{t.description}</td>
-                    <td className="py-3 px-3 text-slate-300">
-                      {t.bike ? (
-                        <span>
-                          {t.bike.name} <span className="text-[10px] text-slate-500 font-mono block">{t.bike.registrationNumber}</span>
-                        </span>
-                      ) : (
-                        '-'
-                      )}
-                    </td>
-                    <td className="py-3 px-3 text-slate-300">{t.paidByPartner?.name || '-'}</td>
-                    <td className="py-3 px-3 text-slate-300">{t.receivedByPartner?.name || '-'}</td>
-                    <td className="py-3 px-3 uppercase text-slate-400">{t.paymentMethod}</td>
-                    <td className="py-3 px-3 font-bold font-display text-sm text-right">
-                      <span
-                        className={
-                          t.balanceImpact === 'credit'
-                            ? 'text-emerald-400'
-                            : t.balanceImpact === 'debit'
-                            ? 'text-rose-400'
-                            : 'text-sky-400'
-                        }
-                      >
-                        {t.balanceImpact === 'credit'
-                          ? `+${formatINR(t.amount)}`
+          <>
+            {/* Mobile Card List (fits 100% inside viewport with zero overflow) */}
+            <div className="md:hidden space-y-2.5">
+              {transactions.map((t) => (
+                <div
+                  key={t._id}
+                  className="p-3.5 rounded-xl bg-brand-surface border border-brand-border/70 space-y-2 min-w-0 overflow-hidden"
+                >
+                  <div className="flex items-start justify-between gap-2 min-w-0">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-semibold text-white break-words leading-snug">
+                        {t.description}
+                      </p>
+                      <p className="text-[10px] text-slate-400 font-mono mt-0.5 truncate">
+                        {formatDate(t.date)} · {t.transactionNumber}
+                      </p>
+                    </div>
+                    <span
+                      className={`font-bold font-display text-sm shrink-0 whitespace-nowrap ${
+                        t.balanceImpact === 'credit'
+                          ? 'text-emerald-400'
                           : t.balanceImpact === 'debit'
-                          ? `-${formatINR(t.amount)}`
-                          : formatINR(t.amount)}
-                      </span>
-                    </td>
+                          ? 'text-rose-400'
+                          : 'text-sky-400'
+                      }`}
+                    >
+                      {t.balanceImpact === 'credit'
+                        ? `+${formatINR(t.amount)}`
+                        : t.balanceImpact === 'debit'
+                        ? `-${formatINR(t.amount)}`
+                        : formatINR(t.amount)}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-brand-border/40 text-[10px]">
+                    <span className="px-2 py-0.5 rounded bg-white/5 border border-white/10 uppercase font-medium text-slate-300">
+                      {t.type?.replace('_', ' ')}
+                    </span>
+                    <span className="text-slate-400 uppercase font-medium">
+                      {t.paymentMethod}
+                      {t.bike ? ` · ${t.bike.name}` : ''}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Full Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full min-w-[720px] text-left text-xs">
+                <thead>
+                  <tr className="border-b border-brand-border text-slate-400 uppercase text-[10px]">
+                    <th className="py-3 px-3">Date</th>
+                    <th className="py-3 px-3">Txn #</th>
+                    <th className="py-3 px-3">Type</th>
+                    <th className="py-3 px-3">Description</th>
+                    <th className="py-3 px-3">Motorcycle</th>
+                    <th className="py-3 px-3">Paid By</th>
+                    <th className="py-3 px-3">Received By</th>
+                    <th className="py-3 px-3">Mode</th>
+                    <th className="py-3 px-3 text-right">Amount</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-brand-border/40">
+                  {transactions.map((t) => (
+                    <tr key={t._id} className="hover:bg-brand-surface/70 transition-colors">
+                      <td className="py-3 px-3 font-mono text-slate-300 whitespace-nowrap">{formatDate(t.date)}</td>
+                      <td className="py-3 px-3 font-mono text-slate-400 font-semibold whitespace-nowrap">{t.transactionNumber}</td>
+                      <td className="py-3 px-3 uppercase font-semibold text-white whitespace-nowrap">
+                        <span className="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px]">
+                          {t.type?.replace('_', ' ')}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 font-semibold text-white max-w-xs truncate">{t.description}</td>
+                      <td className="py-3 px-3 text-slate-300">
+                        {t.bike ? (
+                          <span>
+                            {t.bike.name} <span className="text-[10px] text-slate-500 font-mono block">{t.bike.registrationNumber}</span>
+                          </span>
+                        ) : (
+                          '-'
+                        )}
+                      </td>
+                      <td className="py-3 px-3 text-slate-300">{t.paidByPartner?.name || '-'}</td>
+                      <td className="py-3 px-3 text-slate-300">{t.receivedByPartner?.name || '-'}</td>
+                      <td className="py-3 px-3 uppercase text-slate-400">{t.paymentMethod}</td>
+                      <td className="py-3 px-3 font-bold font-display text-sm text-right whitespace-nowrap">
+                        <span
+                          className={
+                            t.balanceImpact === 'credit'
+                              ? 'text-emerald-400'
+                              : t.balanceImpact === 'debit'
+                              ? 'text-rose-400'
+                              : 'text-sky-400'
+                          }
+                        >
+                          {t.balanceImpact === 'credit'
+                            ? `+${formatINR(t.amount)}`
+                            : t.balanceImpact === 'debit'
+                            ? `-${formatINR(t.amount)}`
+                            : formatINR(t.amount)}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </div>

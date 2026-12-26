@@ -351,13 +351,12 @@ export default function Partners({ onNavigate, onTriggerAction, refreshKey, onPa
         </div>
 
         {/* Dynamic Ownership Progress Bar */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs">
+        <div className="space-y-2 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="text-slate-400 font-medium">Capital Ownership Ratio</span>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               {(capitalData?.partners || partners).map((p, idx) => (
                 <span key={p.partnerId || idx} className="text-[11px] font-mono">
-                  <span className={`inline-block w-2 h-2 rounded-full mr-1.5 ${idx === 0 ? 'bg-brand-orange' : 'bg-purple-400'}`} />
                   {p.name}: <strong className="text-white">{p.ownershipPercentage || p.sharePercentage}%</strong>
                 </span>
               ))}
@@ -383,15 +382,15 @@ export default function Partners({ onNavigate, onTriggerAction, refreshKey, onPa
         </div>
 
         {/* Partner Capital Breakdown Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 min-w-0">
           {(capitalData?.partners || partners).map((cp) => (
             <div
               key={cp.partnerId}
-              className="p-3.5 rounded-xl bg-brand-surface border border-brand-border space-y-2 text-xs"
+              className="p-3.5 rounded-xl bg-brand-surface border border-brand-border space-y-2 text-xs min-w-0 overflow-hidden"
             >
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-white text-sm">{cp.name}</span>
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold font-mono bg-purple-500/10 text-purple-300 border border-purple-500/20">
+              <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                <span className="font-bold text-white text-sm truncate">{cp.name}</span>
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold font-mono bg-white/5 text-slate-300 border border-brand-border shrink-0">
                   {cp.ownershipPercentage || cp.sharePercentage}% Equity
                 </span>
               </div>
@@ -452,52 +451,58 @@ export default function Partners({ onNavigate, onTriggerAction, refreshKey, onPa
           return (
             <div
               key={partner.partnerId}
-              className="p-6 rounded-2xl bg-brand-card border border-brand-border flex flex-col justify-between space-y-6 shadow-card-dark"
+              className="p-4 sm:p-6 rounded-2xl bg-brand-card border border-brand-border flex flex-col justify-between space-y-5 min-w-0 overflow-hidden"
             >
               {/* Partner Identity Header */}
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3.5">
+              <div className="flex flex-wrap items-start justify-between gap-3 min-w-0">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
                   <img
                     src={partner.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'}
                     alt={partner.name}
-                    className="w-14 h-14 rounded-2xl object-cover border-2 border-brand-border"
+                    className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover border border-brand-border shrink-0"
                   />
-                  <div>
-                    <h3 className="font-bold font-display text-white text-lg">{partner.name}</h3>
-                    <div className="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
-                      <span>{partner.email}</span>
-                      <span>•</span>
-                      <span>{partner.phone}</span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-bold font-display text-white text-base sm:text-lg truncate">{partner.name}</h3>
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2 text-xs text-slate-400 mt-0.5 min-w-0">
+                      <span className="truncate">{partner.email}</span>
+                      {partner.phone && (
+                        <>
+                          <span className="hidden sm:inline">•</span>
+                          <span className="truncate">{partner.phone}</span>
+                        </>
+                      )}
                     </div>
-                    <div className="flex items-center gap-2 mt-2">
-                      <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-orange/10 text-brand-orange border border-brand-orange/20">
-                        {partner.sharePercentage}% Profit Share
+                    <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                      <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-brand-orange/10 text-brand-orange border border-brand-orange/20 whitespace-nowrap">
+                        {partner.sharePercentage}% Share
                       </span>
                       {partner.ownershipPercentage && (
-                        <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-purple-500/10 text-purple-300 border border-purple-500/20 font-mono">
-                          {partner.ownershipPercentage}% Capital Ownership
+                        <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-white/5 text-slate-300 border border-brand-border font-mono whitespace-nowrap">
+                          {partner.ownershipPercentage}% Equity
                         </span>
                       )}
                     </div>
                   </div>
                 </div>
 
-                <StatusBadge status={partner.status} />
+                <div className="shrink-0">
+                  <StatusBadge status={partner.status} />
+                </div>
               </div>
 
               {/* 7. Partner Virtual Wallet (Exact Real Position) */}
-              <div className="p-4 rounded-xl bg-brand-surface/90 border border-brand-border space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-white/5">
-                  <div className="flex items-center gap-2">
-                    <Wallet className="w-4 h-4 text-emerald-400" />
-                    <span className="text-xs font-bold uppercase tracking-wider text-white">
+              <div className="p-3.5 sm:p-4 rounded-xl bg-brand-surface/90 border border-brand-border space-y-3 min-w-0 overflow-hidden">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/5">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Wallet className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span className="text-xs font-bold uppercase tracking-wider text-white truncate">
                       Virtual Wallet & Ledger
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleOpenVirtualLedger(partner)}
-                    className="text-[11px] font-bold text-brand-orange hover:text-white flex items-center gap-1 transition-colors"
+                    className="text-[11px] font-bold text-brand-orange hover:text-white flex items-center gap-1 transition-colors shrink-0 whitespace-nowrap"
                   >
                     <span>View Virtual Ledger</span>
                     <ArrowRight className="w-3 h-3" />
@@ -556,15 +561,15 @@ export default function Partners({ onNavigate, onTriggerAction, refreshKey, onPa
               </div>
 
               {/* Numbers Breakdown Separating Rent and Expenses */}
-              <div className="space-y-2.5">
+              <div className="space-y-2.5 min-w-0">
                 {/* 1. Rent Section */}
-                <div className="p-3 rounded-xl bg-brand-surface border border-brand-border space-y-1 text-xs">
-                  <div className="flex items-center justify-between pb-1 border-b border-brand-border/40">
-                    <span className="font-semibold text-white flex items-center gap-1.5 text-[11px]">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> Rent Revenue Share
+                <div className="p-3 rounded-xl bg-brand-surface border border-brand-border space-y-1.5 text-xs min-w-0 overflow-hidden">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 pb-1 border-b border-brand-border/40">
+                    <span className="font-semibold text-white text-[11px]">
+                      Rent Revenue Share
                     </span>
                     <span
-                      className={`font-bold font-display text-xs ${
+                      className={`font-bold font-display text-xs whitespace-nowrap ${
                         (partner.rent?.balance || 0) > 0.01
                           ? 'text-emerald-400'
                           : (partner.rent?.balance || 0) < -0.01
@@ -579,20 +584,20 @@ export default function Partners({ onNavigate, onTriggerAction, refreshKey, onPa
                         : 'Settled'}
                     </span>
                   </div>
-                  <div className="flex justify-between text-[11px] text-slate-400">
+                  <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[11px] text-slate-400">
                     <span>Rent In Hand: <strong className="text-white">{formatINR(partner.rent?.collected || 0)}</strong></span>
                     <span>Entitled: <strong className="text-emerald-400">{formatINR(partner.rent?.entitled || 0)}</strong></span>
                   </div>
                 </div>
 
                 {/* 2. Expense Section */}
-                <div className="p-3 rounded-xl bg-brand-surface border border-brand-border space-y-1 text-xs">
-                  <div className="flex items-center justify-between pb-1 border-b border-brand-border/40">
-                    <span className="font-semibold text-white flex items-center gap-1.5 text-[11px]">
-                      <span className="w-1.5 h-1.5 rounded-full bg-rose-400" /> Expense Outlay Share
+                <div className="p-3 rounded-xl bg-brand-surface border border-brand-border space-y-1.5 text-xs min-w-0 overflow-hidden">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 pb-1 border-b border-brand-border/40">
+                    <span className="font-semibold text-white text-[11px]">
+                      Expense Outlay Share
                     </span>
                     <span
-                      className={`font-bold font-display text-xs ${
+                      className={`font-bold font-display text-xs whitespace-nowrap ${
                         (partner.expense?.balance || 0) > 0.01
                           ? 'text-emerald-400'
                           : (partner.expense?.balance || 0) < -0.01
@@ -607,7 +612,7 @@ export default function Partners({ onNavigate, onTriggerAction, refreshKey, onPa
                         : 'Settled'}
                     </span>
                   </div>
-                  <div className="flex justify-between text-[11px] text-slate-400">
+                  <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[11px] text-slate-400">
                     <span>Out of Pocket Paid: <strong className="text-white">{formatINR(partner.expense?.paid || 0)}</strong></span>
                     <span>Fair Share: <strong className="text-rose-400">{formatINR(partner.expense?.fairShare || 0)}</strong></span>
                   </div>
@@ -615,22 +620,20 @@ export default function Partners({ onNavigate, onTriggerAction, refreshKey, onPa
               </div>
 
               {/* Portal Login Credentials Bar */}
-              <div className="p-3.5 rounded-xl bg-brand-surface border border-brand-border flex items-center justify-between gap-3 text-xs">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center shrink-0">
-                    <Key className="w-4 h-4 text-purple-400" />
+              <div className="p-3.5 rounded-xl bg-brand-surface border border-brand-border flex flex-wrap items-center justify-between gap-3 text-xs min-w-0 overflow-hidden">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <div className="w-8 h-8 rounded-lg bg-white/5 border border-brand-border flex items-center justify-center shrink-0">
+                    <Key className="w-4 h-4 text-slate-300" />
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="font-semibold text-white truncate">Portal Login Access</p>
                     <p className="text-[11px] text-slate-400 truncate">
                       {partner.hasLoginAccess ? (
-                        <span className="text-emerald-400 font-medium inline-flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                        <span className="text-emerald-400 font-medium">
                           Enabled ({partner.loginEmail || partner.email})
                         </span>
                       ) : (
-                        <span className="text-amber-400 font-medium inline-flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                        <span className="text-amber-400 font-medium">
                           No password set
                         </span>
                       )}
@@ -648,7 +651,7 @@ export default function Partners({ onNavigate, onTriggerAction, refreshKey, onPa
                       setLoginModalError('');
                       setLoginModalSuccess('');
                     }}
-                    className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-purple-600/15 text-purple-300 border border-purple-500/30 hover:bg-purple-600/25 transition-all shrink-0"
+                    className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-white/5 text-slate-200 border border-brand-border hover:bg-white/10 transition-all shrink-0 whitespace-nowrap"
                   >
                     {partner.hasLoginAccess ? 'Reset Password' : 'Set Password'}
                   </button>
@@ -727,10 +730,10 @@ export default function Partners({ onNavigate, onTriggerAction, refreshKey, onPa
                   key={fp.partnerId}
                   className="p-4 rounded-xl bg-brand-surface/60 border border-brand-border/60 space-y-3 opacity-85"
                 >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="font-bold text-slate-200 text-sm">{fp.name}</p>
-                      <p className="text-[11px] text-slate-500">
+                  <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                    <div className="min-w-0">
+                      <p className="font-bold text-slate-200 text-sm truncate">{fp.name}</p>
+                      <p className="text-[11px] text-slate-500 truncate">
                         {fp.email || 'No email'} {fp.archivedAt ? `• Archived ${formatDate(fp.archivedAt)}` : ''}
                       </p>
                     </div>

@@ -127,16 +127,10 @@ export default function Sidebar({
         })}
       </div>
 
-      {/* Footer Status */}
-      <div className="p-3.5 m-3 rounded-2xl cb-pane">
-        <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-          Fleet Systems Active
-        </div>
-        <p className="text-[11px] text-slate-400 mt-1">
-          {isSoloMode
-            ? 'Solo owner dashboard (100% ownership)'
-            : 'Multi-partner rental & settlement engine'}
+      {/* Minimal Footer */}
+      <div className="p-3.5 m-3 rounded-xl border border-brand-border/60">
+        <p className="text-[11px] text-[var(--cb-faint)] font-medium">
+          {isSoloMode ? 'Solo Owner · 100%' : 'Multi-Partner Mode'}
         </p>
       </div>
     </div>

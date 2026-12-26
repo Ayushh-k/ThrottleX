@@ -187,23 +187,23 @@ export default function Settlements({ onNavigate, onTriggerAction, refreshKey })
                       key={p.partnerId}
                       className="p-4 rounded-xl bg-brand-surface border border-brand-border space-y-2 text-xs"
                     >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                        <div className="flex items-center gap-3 min-w-0">
                           <img
                             src={
                               p.avatar ||
                               'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
                             }
                             alt={p.name}
-                            className="w-10 h-10 rounded-xl object-cover border border-brand-border"
+                            className="w-10 h-10 rounded-xl object-cover border border-brand-border shrink-0"
                           />
-                          <div>
-                            <p className="font-bold text-white text-sm">{p.name}</p>
+                          <div className="min-w-0">
+                            <p className="font-bold text-white text-sm truncate">{p.name}</p>
                             <p className="text-slate-400">{p.sharePercentage}% Share</p>
                           </div>
                         </div>
 
-                        <div className="text-right">
+                        <div className="text-right shrink-0">
                           <p
                             className={`text-base font-bold font-display ${
                               isPositive
@@ -229,12 +229,12 @@ export default function Settlements({ onNavigate, onTriggerAction, refreshKey })
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-brand-border/40 text-[11px]">
+                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 pt-2 border-t border-brand-border/40 text-[11px]">
                         <div>
                           <span className="text-slate-400">Rent Collected by {p.name}:</span>{' '}
                           <strong className="text-white">{formatINR(r.collected)}</strong>
                         </div>
-                        <div className="text-right">
+                        <div>
                           <span className="text-slate-400">Entitled Rent Share:</span>{' '}
                           <strong className="text-emerald-400">{formatINR(r.entitled)}</strong>
                         </div>
@@ -270,10 +270,10 @@ export default function Settlements({ onNavigate, onTriggerAction, refreshKey })
                   rentRecommendations.map((rec, idx) => (
                     <div
                       key={idx}
-                      className="p-4 rounded-xl bg-gradient-to-r from-emerald-500/15 to-brand-surface border border-emerald-500/40 space-y-3"
+                      className="p-4 rounded-xl bg-brand-surface border border-emerald-500/30 space-y-3 min-w-0"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-emerald-500 text-black">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
                           Rent Transfer #{idx + 1}
                         </span>
                         <span className="text-base font-bold font-display text-emerald-400">
@@ -343,23 +343,23 @@ export default function Settlements({ onNavigate, onTriggerAction, refreshKey })
                       key={p.partnerId}
                       className="p-4 rounded-xl bg-brand-surface border border-brand-border space-y-2 text-xs"
                     >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                        <div className="flex items-center gap-3 min-w-0">
                           <img
                             src={
                               p.avatar ||
                               'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
                             }
                             alt={p.name}
-                            className="w-10 h-10 rounded-xl object-cover border border-brand-border"
+                            className="w-10 h-10 rounded-xl object-cover border border-brand-border shrink-0"
                           />
-                          <div>
-                            <p className="font-bold text-white text-sm">{p.name}</p>
+                          <div className="min-w-0">
+                            <p className="font-bold text-white text-sm truncate">{p.name}</p>
                             <p className="text-slate-400">{p.sharePercentage}% Share</p>
                           </div>
                         </div>
 
-                        <div className="text-right">
+                        <div className="text-right shrink-0">
                           <p
                             className={`text-base font-bold font-display ${
                               isPositive
@@ -385,12 +385,12 @@ export default function Settlements({ onNavigate, onTriggerAction, refreshKey })
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-brand-border/40 text-[11px]">
+                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 pt-2 border-t border-brand-border/40 text-[11px]">
                         <div>
                           <span className="text-slate-400">Paid by {p.name}:</span>{' '}
                           <strong className="text-white">{formatINR(e.paid)}</strong>
                         </div>
-                        <div className="text-right">
+                        <div>
                           <span className="text-slate-400">Fair Expense Share:</span>{' '}
                           <strong className="text-rose-400">{formatINR(e.fairShare)}</strong>
                         </div>
@@ -426,10 +426,10 @@ export default function Settlements({ onNavigate, onTriggerAction, refreshKey })
                   expenseRecommendations.map((rec, idx) => (
                     <div
                       key={idx}
-                      className="p-4 rounded-xl bg-gradient-to-r from-rose-500/15 to-brand-surface border border-rose-500/40 space-y-3"
+                      className="p-4 rounded-xl bg-brand-surface border border-rose-500/30 space-y-3 min-w-0"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-rose-600 text-white">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/25">
                           Expense Transfer #{idx + 1}
                         </span>
                         <span className="text-base font-bold font-display text-rose-400">
@@ -533,8 +533,8 @@ export default function Settlements({ onNavigate, onTriggerAction, refreshKey })
               className="px-3 py-1.5 rounded-xl border border-brand-border bg-brand-surface text-xs text-white"
             >
               <option value="all">All Settlements</option>
-              <option value="rent">🟢 Rent Revenue Settlements</option>
-              <option value="expense">🔴 Expense Reimbursements</option>
+              <option value="rent">Rent Revenue Settlements</option>
+              <option value="expense">Expense Reimbursements</option>
             </select>
           </div>
         </div>

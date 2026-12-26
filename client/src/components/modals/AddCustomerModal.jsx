@@ -323,10 +323,10 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess, zIndex = 
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                   {[
-                    { id: 'verified', label: '🟢 Verified', desc: 'Full KYC Clean' },
-                    { id: 'pending', label: '🟡 Pending KYC', desc: 'Docs Pending' },
-                    { id: 'risk', label: '🟠 High Risk', desc: 'Caution Advised' },
-                    { id: 'blocked', label: '🔴 Blocked', desc: 'No Rentals Allowed' }
+                    { id: 'verified', label: 'Verified', desc: 'Full KYC Clean' },
+                    { id: 'pending', label: 'Pending KYC', desc: 'Docs Pending' },
+                    { id: 'risk', label: 'High Risk', desc: 'Caution Advised' },
+                    { id: 'blocked', label: 'Blocked', desc: 'No Rentals Allowed' }
                   ].map((s) => (
                     <button
                       key={s.id}

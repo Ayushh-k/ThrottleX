@@ -222,7 +222,7 @@ export default function BikeProfile({ bikeId, onBack, onTriggerAction, refreshKe
       {/* Tabs: Health Diagnostics, Rentals History, Expense History, Fuel Analysis, Maintenance Log */}
       <div className="border-b border-brand-border flex items-center gap-2 text-xs font-semibold overflow-x-auto pb-1">
         {[
-          { id: 'health', label: `🟢 Health Score (${data.healthScore?.score || 92}%)`, icon: Activity },
+          { id: 'health', label: `Health Score (${data.healthScore?.score || 92}%)`, icon: Activity },
           { id: 'overview', label: `Rental History (${rentals.length})`, icon: Calendar },
           { id: 'expenses', label: `Expense History (${expenses.length})`, icon: Receipt },
           { id: 'fuel', label: `Fuel Tracking (${fuelAnalysis.entries?.length || 0})`, icon: Fuel },

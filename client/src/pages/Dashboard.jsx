@@ -120,12 +120,12 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
             THROTTLEX • OWN THE ROAD.
           </span>
           <h1 className="text-2xl font-bold font-display text-white mt-0.5">
-            Good day, {user?.name?.split(' ')[0] || 'Partner'} 👋
+            Overview
           </h1>
           <p className="text-xs text-slate-400 mt-1">
             {soloActive
-              ? 'Solo owner mode active — full fleet revenue, expenses, and profit overview.'
-              : 'Rental business operations are healthy. Here is your unified revenue & partner settlement position.'}
+              ? `${user?.name?.split(' ')[0] || 'Owner'} · Solo mode — full fleet revenue, expenses, and profit.`
+              : `${user?.name?.split(' ')[0] || 'Partner'} · Live fleet revenue and settlement position.`}
           </p>
         </div>
 
@@ -242,34 +242,34 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
       </div>
 
       {/* Rent Income vs Spending Tracker (Tracks operating disbursements paid from collected rent) */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-brand-card to-brand-card border border-emerald-500/30 shadow-card-dark space-y-4">
+      <div className="cb-pane p-4 sm:p-5 space-y-4 min-w-0">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-brand-border/60">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="p-2.5 rounded-xl bg-white/5 text-slate-200 border border-brand-border shrink-0">
               <Coins className="w-5 h-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-base font-bold font-display text-white">
                   Rental Cash & Expense Tracker
                 </h3>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold uppercase">
-                  RENT CASH FLOW
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-brand-border font-semibold uppercase">
+                  Cash Flow
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                Track operating disbursements paid directly from collected rent and monitor remaining net cash
+                Operating disbursements paid from collected rent and remaining net cash
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto">
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
             <button
               type="button"
               onClick={() => onTriggerAction('add_expense')}
-              className="px-3.5 py-2 text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 rounded-xl border border-rose-500/30 flex items-center gap-1.5 transition-all shadow-glow-sm"
+              className="px-3.5 py-2 text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 rounded-xl border border-rose-500/30 flex items-center gap-1.5 transition-all"
             >
-              <Receipt className="w-4 h-4 text-rose-400" /> + Record Rent Expense
+              <Receipt className="w-4 h-4 text-rose-400" /> + Record Expense
             </button>
             <button
               type="button"
@@ -284,10 +284,10 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
         {/* 3 Step Financial Ledger Breakdown */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {/* 1. Collected Rent */}
-          <div className="p-3.5 rounded-xl bg-brand-surface border border-brand-border/80 space-y-1">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span className="font-semibold text-emerald-400 flex items-center gap-1">
-                💰 1. Collected Rent Income
+          <div className="p-3.5 rounded-xl bg-brand-surface border border-brand-border/80 space-y-1 min-w-0">
+            <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
+              <span className="font-semibold text-emerald-400">
+                Collected Rent
               </span>
               <span className="text-[10px] text-slate-500">Trip Rent</span>
             </div>
@@ -295,39 +295,39 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
               {formatINR(summary.totalAmountCollected || summary.totalRevenue || 0)}
             </p>
             <p className="text-[10px] text-slate-400">
-              {summary.totalRentalCount || 0} Trips rental income collected
+              {summary.totalRentalCount || 0} trips collected
             </p>
           </div>
 
           {/* 2. Spent from Rent */}
-          <div className="p-3.5 rounded-xl bg-brand-surface border border-rose-500/20 space-y-1">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span className="font-semibold text-rose-400 flex items-center gap-1">
-                🔻 2. Spent from Rent
+          <div className="p-3.5 rounded-xl bg-brand-surface border border-brand-border/80 space-y-1 min-w-0">
+            <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
+              <span className="font-semibold text-rose-400">
+                Spent from Rent
               </span>
-              <span className="text-[10px] text-rose-400/80 font-mono">DISBURSED</span>
+              <span className="text-[10px] text-slate-500 font-mono">OUT</span>
             </div>
             <p className="text-2xl font-bold font-display text-rose-400">
               -{formatINR(summary.totalRentExpenses || 0)}
             </p>
             <p className="text-[10px] text-slate-400">
-              Trip fuel, minor repairs & cash payouts
+              Fuel, minor repairs & payouts
             </p>
           </div>
 
           {/* 3. Remaining Rent Cash */}
-          <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
-            <div className="flex items-center justify-between text-xs text-slate-300">
-              <span className="font-bold text-emerald-400 flex items-center gap-1">
-                ✨ 3. Remaining Rent Cash
+          <div className="p-3.5 rounded-xl bg-brand-surface border border-emerald-500/25 space-y-1 min-w-0">
+            <div className="flex items-center justify-between gap-2 text-xs text-slate-300">
+              <span className="font-semibold text-emerald-400">
+                Remaining Cash
               </span>
-              <span className="text-[10px] text-emerald-400 font-mono font-bold">IN HAND</span>
+              <span className="text-[10px] text-slate-400 font-mono">IN HAND</span>
             </div>
             <p className="text-2xl font-extrabold font-display text-emerald-400">
               {formatINR((summary.totalAmountCollected || summary.totalRevenue || 0) - (summary.totalRentExpenses || 0))}
             </p>
-            <p className="text-[10px] text-emerald-300/80">
-              Net unspent cash remaining from rental earnings
+            <p className="text-[10px] text-slate-400">
+              Unspent cash from rental earnings
             </p>
           </div>
         </div>
@@ -335,21 +335,21 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
 
       {/* Real-Time Cash Flow & Liquidity Position */}
       {cashFlow && (
-        <div className="p-5 rounded-2xl bg-brand-card border border-brand-border space-y-4 shadow-card-dark">
+        <div className="cb-pane p-4 sm:p-5 space-y-4 min-w-0">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-brand-border/60">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="p-2 rounded-xl bg-white/5 text-slate-200 border border-brand-border shrink-0">
                 <Wallet className="w-5 h-5" />
               </div>
-              <div>
-                <h3 className="text-base font-bold font-display text-white flex items-center gap-2">
-                  Cash Flow & Real-Time Liquidity
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    ACTUAL CASH POSITION
+              <div className="min-w-0">
+                <h3 className="text-base font-bold font-display text-white flex flex-wrap items-center gap-2">
+                  <span>Cash Flow & Real-Time Liquidity</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-brand-border whitespace-nowrap">
+                    Cash Position
                   </span>
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Actual liquid money available across channels vs customer receivables and partner liabilities
+                  Liquid money across channels vs receivables and liabilities
                 </p>
               </div>
             </div>
@@ -533,33 +533,33 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
 
       {/* Partner Balance & Splitwise Settlement Recommendation Box */}
       {!soloActive && partnerSummary.recommendations && partnerSummary.recommendations.length > 0 && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-brand-orange/15 via-brand-card to-brand-card border border-brand-orange/40 shadow-glow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <div className="p-3 rounded-xl bg-brand-orange/20 text-brand-orange shrink-0">
-              <Scale className="w-6 h-6" />
+        <div className="cb-pane p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 min-w-0">
+          <div className="flex items-start gap-3.5 min-w-0">
+            <div className="p-2.5 rounded-xl bg-brand-orange/15 text-brand-orange shrink-0">
+              <Scale className="w-5 h-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-brand-orange text-white">
-                  Splitwise Settlement Recommendation
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-brand-orange/15 text-brand-orange border border-brand-orange/25">
+                  Settlement Pending
                 </span>
                 <span className="text-xs text-slate-400">
                   Realized Cash Profit: <strong className="text-white">{formatINR(partnerSummary.realizedProfit)}</strong>
                 </span>
               </div>
-              <h3 className="text-base sm:text-lg font-bold font-display text-white mt-1">
+              <h3 className="text-base sm:text-lg font-bold font-display text-white mt-1 break-words">
                 {partnerSummary.recommendations[0]?.label}
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Automatically calculated based on actual cash collected, out-of-pocket expenses, and profit-sharing ratio.
+                Based on cash collected, out-of-pocket expenses, and profit-sharing ratio.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               onClick={() => onTriggerAction('record_settlement', partnerSummary.recommendations[0])}
-              className="px-4 py-2 text-xs font-bold bg-brand-orange hover:bg-brand-orange-hover text-white rounded-xl shadow-glow-sm transition-all flex items-center gap-1.5"
+              className="px-4 py-2 text-xs font-semibold bg-brand-orange hover:bg-brand-orange-hover text-white rounded-xl transition-all flex items-center gap-1.5"
             >
               <CheckCircle2 className="w-4 h-4" /> Mark as Settled
             </button>
@@ -567,7 +567,7 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
               onClick={() => onNavigate('settlements')}
               className="px-3 py-2 text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-300 rounded-xl border border-brand-border"
             >
-              View Full Breakdown
+              View Breakdown
             </button>
           </div>
         </div>
@@ -1236,7 +1236,7 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
                   <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                     {(!cashFlow.pendingCustomersList || cashFlow.pendingCustomersList.length === 0) ? (
                       <p className="text-xs text-slate-400 text-center py-8 bg-white/[0.02] rounded-xl border border-white/10">
-                        🎉 Great! All customers have cleared their rental dues. Zero pending!
+                        No pending dues.
                       </p>
                     ) : (
                       cashFlow.pendingCustomersList.map((item) => {
@@ -1246,15 +1246,15 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
                         );
                         return (
                           <div key={item.rentalId} className="p-3 rounded-xl bg-white/[0.03] border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs hover:border-amber-500/40 transition-all">
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <strong className="text-white text-sm">{item.customerName}</strong>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <strong className="text-white text-sm truncate">{item.customerName}</strong>
                                 <span className="text-[10px] text-amber-400 font-mono bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
                                   #{item.rentalNumber}
                                 </span>
                               </div>
-                              <p className="text-[11px] text-slate-300 mt-0.5 font-mono">
-                                📞 {item.customerPhone || 'No Phone'} • 🏍️ {item.bikeName} {item.bikeReg && `(${item.bikeReg})`}
+                              <p className="text-[11px] text-slate-300 mt-0.5 font-mono truncate">
+                                {item.customerPhone || 'No Phone'} · {item.bikeName} {item.bikeReg && `(${item.bikeReg})`}
                               </p>
                               {item.expectedEndDate && (
                                 <p className="text-[10px] text-slate-400 mt-0.5">
@@ -1313,15 +1313,15 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
                   <div className="space-y-2">
                     {(!cashFlow.breakdown?.partnerPayableList || cashFlow.breakdown.partnerPayableList.length === 0) ? (
                       <p className="text-xs text-slate-400 text-center py-8 bg-white/[0.02] rounded-xl border border-white/10">
-                        🎉 All partner accounts are 100% balanced! No pending settlements.
+                        All settled.
                       </p>
                     ) : (
                       cashFlow.breakdown.partnerPayableList.map((item, idx) => (
                         <div key={idx} className="p-3.5 rounded-xl bg-white/[0.03] border border-rose-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                          <div className="space-y-1">
-                            <div className="flex items-center gap-2">
+                          <div className="space-y-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
                               <span className="font-bold text-white text-sm">{item.fromName}</span>
-                              <span className="text-rose-400 font-bold">➔ PAYS ➔</span>
+                              <span className="text-rose-400 font-semibold text-[11px]">pays</span>
                               <span className="font-bold text-emerald-400 text-sm">{item.toName}</span>
                             </div>
                             <p className="text-[11px] text-slate-400">{item.reason}</p>

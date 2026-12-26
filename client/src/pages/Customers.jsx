@@ -142,11 +142,11 @@ export default function Customers({ onTriggerAction, refreshKey }) {
         <div className="flex items-center gap-1 bg-brand-card p-1 rounded-xl border border-brand-border overflow-x-auto text-xs">
           {[
             { id: 'all', label: 'All Riders' },
-            { id: 'verified', label: '🟢 Verified' },
-            { id: 'pending', label: '🟡 Pending KYC' },
-            { id: 'risk', label: '🟠 High Risk' },
-            { id: 'blocked', label: '🔴 Blocked' },
-            { id: 'expiring', label: '⚠️ DL Alerts' }
+            { id: 'verified', label: 'Verified' },
+            { id: 'pending', label: 'Pending KYC' },
+            { id: 'risk', label: 'High Risk' },
+            { id: 'blocked', label: 'Blocked' },
+            { id: 'expiring', label: 'DL Alerts' }
           ].map((tab) => (
             <button
               key={tab.id}
@@ -329,12 +329,12 @@ export default function Customers({ onTriggerAction, refreshKey }) {
                       <td className="py-3.5 px-3 font-mono">
                         <div className="text-white text-xs font-semibold">{c.dlNumber || 'Verified on file'}</div>
                         {c.isDlExpired ? (
-                          <span className="inline-block text-[10px] text-rose-400 font-bold bg-rose-500/10 px-1.5 py-0.5 rounded mt-0.5">
-                            🔴 Expired {Math.abs(c.daysToDlExpiry || 0)}d ago
+                          <span className="inline-block text-[10px] text-rose-400 font-semibold bg-rose-500/10 border border-rose-500/20 px-1.5 py-0.5 rounded mt-0.5">
+                            Expired {Math.abs(c.daysToDlExpiry || 0)}d ago
                           </span>
                         ) : c.isExpiringSoon ? (
-                          <span className="inline-block text-[10px] text-amber-300 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded mt-0.5">
-                            🟠 Expires in {c.daysToDlExpiry} days
+                          <span className="inline-block text-[10px] text-amber-300 font-semibold bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded mt-0.5">
+                            Expires in {c.daysToDlExpiry}d
                           </span>
                         ) : c.dlExpiryDate ? (
                           <span className="inline-block text-[10px] text-slate-400">
@@ -354,7 +354,7 @@ export default function Customers({ onTriggerAction, refreshKey }) {
                               c.photoUrl ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-white/5 text-slate-600'
                             }`}
                           >
-                            📷
+                            IMG
                           </span>
                           <span
                             title={c.dlPhotoUrl ? 'DL photo uploaded' : 'DL photo missing'}
@@ -520,14 +520,14 @@ export default function Customers({ onTriggerAction, refreshKey }) {
                     <span className="font-semibold text-slate-200 flex items-center gap-1.5">
                       <ShieldCheck className="w-4 h-4 text-brand-orange" /> Update Risk Status & Security Clearance
                     </span>
-                    {updatingRisk && <span className="text-[11px] text-brand-orange animate-pulse">Updating...</span>}
+                    {updatingRisk && <span className="text-[11px] text-brand-orange">Updating...</span>}
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {[
-                      { id: 'verified', label: '🟢 Verified', color: 'hover:border-emerald-500 hover:bg-emerald-500/10' },
-                      { id: 'pending', label: '🟡 Pending KYC', color: 'hover:border-amber-500 hover:bg-amber-500/10' },
-                      { id: 'risk', label: '🟠 High Risk', color: 'hover:border-orange-500 hover:bg-orange-500/10' },
-                      { id: 'blocked', label: '🔴 Block Customer', color: 'hover:border-rose-500 hover:bg-rose-500/10' }
+                      { id: 'verified', label: 'Verified', color: 'hover:border-emerald-500 hover:bg-emerald-500/10' },
+                      { id: 'pending', label: 'Pending KYC', color: 'hover:border-amber-500 hover:bg-amber-500/10' },
+                      { id: 'risk', label: 'High Risk', color: 'hover:border-orange-500 hover:bg-orange-500/10' },
+                      { id: 'blocked', label: 'Block Customer', color: 'hover:border-rose-500 hover:bg-rose-500/10' }
                     ].map((s) => (
                       <button
                         key={s.id}
@@ -661,13 +661,13 @@ export default function Customers({ onTriggerAction, refreshKey }) {
                 {activeDocViewer && (
                   <div className="p-3 rounded-xl bg-slate-900/90 backdrop-blur-xl border border-brand-orange space-y-2 shadow-2xl">
                     <div className="flex items-center justify-between text-xs text-slate-300">
-                      <span className="font-semibold text-brand-orange">🔍 Full Document Inspection</span>
+                      <span className="font-semibold text-brand-orange">Document Preview</span>
                       <button
                         type="button"
                         onClick={() => setActiveDocViewer(null)}
                         className="text-xs text-slate-400 hover:text-white"
                       >
-                        Close Viewer ✕
+                        Close
                       </button>
                     </div>
                     <img src={activeDocViewer} alt="Document" className="max-h-72 w-auto mx-auto rounded-lg shadow-lg" />
