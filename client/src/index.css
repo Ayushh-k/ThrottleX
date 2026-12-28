@@ -714,6 +714,95 @@ button, a {
   touch-action: manipulation;
 }
 
+/* ── Global Liquid Glass Button System (all action buttons, 60fps GPU-composited) ── */
+:root {
+  --lg-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 3px 10px -2px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.12),
+    inset 2px 2px 1px -2px rgba(255, 255, 255, 0.8),
+    inset -2px -2px 1px -2px rgba(15, 23, 42, 0.16);
+  --lg-shadow-hover:
+    0 2px 4px rgba(0, 0, 0, 0.08),
+    0 8px 20px -6px rgba(15, 23, 42, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.14);
+  --lg-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 46%, rgba(255, 255, 255, 0) 100%);
+  --lg-sheen-solid: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 44%, rgba(0, 0, 0, 0.1) 100%);
+}
+:root[data-theme="dark"],
+.dark {
+  --lg-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.34),
+    0 6px 18px -6px rgba(0, 0, 0, 0.52),
+    inset 3px 3px 0.5px -3.5px rgba(255, 255, 255, 0.35),
+    inset -3px -3px 0.5px -3.5px rgba(255, 255, 255, 0.5),
+    inset 1px 1px 1px -0.5px rgba(255, 255, 255, 0.34),
+    inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.28),
+    inset 0 0 6px 3px rgba(255, 255, 255, 0.05);
+  --lg-shadow-hover:
+    0 4px 12px rgba(0, 0, 0, 0.42),
+    0 10px 24px -6px rgba(0, 0, 0, 0.6),
+    inset 3px 3px 0.5px -3.5px rgba(255, 255, 255, 0.48),
+    inset -3px -3px 0.5px -3.5px rgba(255, 255, 255, 0.62),
+    inset 1px 1px 1px -0.5px rgba(255, 255, 255, 0.45),
+    inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.38),
+    inset 0 0 8px 4px rgba(255, 255, 255, 0.08);
+  --lg-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0) 100%);
+  --lg-sheen-solid: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.16) 100%);
+}
+
+/* Apply Liquid Glass styling to every rounded action button site-wide */
+button:not(.cb-dock-btn):not([data-tab]):not([data-slot="button"]):not([data-no-liquid]):not([aria-label*="THROTTLEX"]):not([aria-label*="password"]):not([aria-label*="Jan:"]):not([aria-label*="Feb:"]):not([aria-label*="Mar:"]):not([aria-label*="Apr:"]):not([aria-label*="May:"]):not([aria-label*="Jun:"]):not([aria-label*="Jul:"]):not([aria-label*="Aug:"]):not([aria-label*="Sep:"]):not([aria-label*="Oct:"]):not([aria-label*="Nov:"]):not([aria-label*="Dec:"]):not(.text-left):not(.rounded-none):not([class*="hover:underline"]):where([class*="bg-"], [class*="border"]) {
+  position: relative;
+  border-radius: 9999px;
+  background-image: var(--lg-sheen);
+  box-shadow: var(--lg-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    filter 0.2s ease,
+    opacity 0.2s ease;
+}
+
+/* Richer specular highlight on solid accent/status Liquid Glass buttons */
+button:not(.cb-dock-btn):not([data-tab]):not([data-slot="button"]):not([data-no-liquid]):not([aria-label*="THROTTLEX"]):not([aria-label*="password"]):not(.text-left):not(.rounded-none):where(.bg-brand-orange, .bg-emerald-600, .bg-rose-600, .bg-amber-600, .bg-amber-500, .bg-sky-600, .bg-blue-600, .bg-purple-600, [class*="bg-brand-orange/90"], [class*="bg-emerald-500/20"], [class*="bg-rose-500/20"], [class*="bg-rose-500/15"]) {
+  background-image: var(--lg-sheen-solid);
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+button:not(.cb-dock-btn):not([data-tab]):not([data-slot="button"]):not([data-no-liquid]):not([aria-label*="THROTTLEX"]):not([aria-label*="password"]):not([aria-label*="Jan:"]):not([aria-label*="Feb:"]):not([aria-label*="Mar:"]):not([aria-label*="Apr:"]):not([aria-label*="May:"]):not([aria-label*="Jun:"]):not([aria-label*="Jul:"]):not([aria-label*="Aug:"]):not([aria-label*="Sep:"]):not([aria-label*="Oct:"]):not([aria-label*="Nov:"]):not([aria-label*="Dec:"]):not(.text-left):not(.rounded-none):not([class*="hover:underline"]):where([class*="bg-"], [class*="border"]):hover:not(:disabled) {
+  box-shadow: var(--lg-shadow-hover);
+  filter: brightness(1.05);
+}
+
+button:not(.cb-dock-btn):not([data-tab]):not([data-slot="button"]):not([data-no-liquid]):not([aria-label*="THROTTLEX"]):not([aria-label*="password"]):not([aria-label*="Jan:"]):not([aria-label*="Feb:"]):not([aria-label*="Mar:"]):not([aria-label*="Apr:"]):not([aria-label*="May:"]):not([aria-label*="Jun:"]):not([aria-label*="Jul:"]):not([aria-label*="Aug:"]):not([aria-label*="Sep:"]):not([aria-label*="Oct:"]):not([aria-label*="Nov:"]):not([aria-label*="Dec:"]):not(.text-left):not(.rounded-none):not([class*="hover:underline"]):where([class*="bg-"], [class*="border"]):active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* Keep notification feed, splash screen, and card-style buttons clean */
+[data-slot="live-notification-feed"] button,
+.la button,
+section button.w-full.justify-start,
+section button.text-left {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background-image: none;
+  box-shadow: none;
+}
+
+/* Ensure subtle border on Light Mode ghost/white-5 Liquid Glass buttons */
+html.light button:not(.cb-dock-btn):not([data-tab]):not([data-slot="button"]):not([data-no-liquid]):not(.text-left):where(.bg-white\/5, .bg-white\/10, .bg-brand-surface) {
+  background-color: rgba(255, 255, 255, 0.62);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: var(--cb-text);
+}
+
 /* Scrollbars */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }

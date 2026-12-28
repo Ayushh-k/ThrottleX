@@ -74,47 +74,9 @@ const liquidbuttonVariants = cva(
   }
 );
 
-function GlassFilter({ id }) {
-  return (
-    <svg className="hidden" aria-hidden="true">
-      <defs>
-        <filter
-          id={id}
-          x="0%"
-          y="0%"
-          width="100%"
-          height="100%"
-          colorInterpolationFilters="sRGB"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.05 0.05"
-            numOctaves="1"
-            seed="1"
-            result="turbulence"
-          />
-          <feGaussianBlur in="turbulence" stdDeviation="2" result="blurredNoise" />
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="blurredNoise"
-            scale="70"
-            xChannelSelector="R"
-            yChannelSelector="B"
-            result="displaced"
-          />
-          <feGaussianBlur in="displaced" stdDeviation="4" result="finalBlur" />
-          <feComposite in="finalBlur" in2="finalBlur" operator="over" />
-        </filter>
-      </defs>
-    </svg>
-  );
-}
-
 const LiquidButton = React.forwardRef(
   ({ className, variant, size, asChild = false, children, ...props }, ref) => {
     const Comp = asChild ? Slot : 'button';
-    const rawId = React.useId();
-    const filterId = `container-glass-${rawId.replace(/:/g, '')}`;
 
     return (
       <Comp
@@ -125,17 +87,20 @@ const LiquidButton = React.forwardRef(
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 rounded-full transition-all shadow-[0_0_6px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.08),inset_3px_3px_0.5px_-3px_rgba(0,0,0,0.65),inset_-3px_-3px_0.5px_-3px_rgba(0,0,0,0.55),inset_1px_1px_1px_-0.5px_rgba(0,0,0,0.35),inset_-1px_-1px_1px_-0.5px_rgba(0,0,0,0.35),inset_0_0_6px_4px_rgba(255,255,255,0.16),0_0_12px_rgba(255,255,255,0.1)] dark:shadow-[0_0_8px_rgba(0,0,0,0.12),0_2px_8px_rgba(0,0,0,0.28),inset_3px_3px_0.5px_-3.5px_rgba(255,255,255,0.18),inset_-3px_-3px_0.5px_-3.5px_rgba(255,255,255,0.65),inset_1px_1px_1px_-0.5px_rgba(255,255,255,0.45),inset_-1px_-1px_1px_-0.5px_rgba(255,255,255,0.45),inset_0_0_6px_5px_rgba(255,255,255,0.08),inset_0_0_2px_2px_rgba(255,255,255,0.05),0_0_12px_rgba(0,0,0,0.18)]"
+          className="pointer-events-none absolute inset-0 z-0 rounded-full transition-all shadow-[0_0_6px_rgba(0,0,0,0.03),0_2px_8px_rgba(0,0,0,0.12),inset_3px_3px_0.5px_-3px_rgba(0,0,0,0.5),inset_-3px_-3px_0.5px_-3px_rgba(0,0,0,0.4),inset_1px_1px_1px_-0.5px_rgba(0,0,0,0.28),inset_-1px_-1px_1px_-0.5px_rgba(0,0,0,0.28),inset_0_0_6px_4px_rgba(255,255,255,0.22),0_0_12px_rgba(255,255,255,0.12)] dark:shadow-[0_0_8px_rgba(0,0,0,0.18),0_4px_14px_rgba(0,0,0,0.34),inset_3px_3px_0.5px_-3.5px_rgba(255,255,255,0.26),inset_-3px_-3px_0.5px_-3.5px_rgba(255,255,255,0.62),inset_1px_1px_1px_-0.5px_rgba(255,255,255,0.45),inset_-1px_-1px_1px_-0.5px_rgba(255,255,255,0.38),inset_0_0_6px_5px_rgba(255,255,255,0.08),inset_0_0_2px_2px_rgba(255,255,255,0.05)]"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 isolate -z-10 overflow-hidden rounded-full"
-          style={{ backdropFilter: `blur(10px) url("#${filterId}")` }}
+          className="pointer-events-none absolute inset-0 -z-10 rounded-full"
+          style={{
+            backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
+            backgroundImage: 'linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.04) 46%, rgba(0,0,0,0.12) 100%)'
+          }}
         />
         <span className="pointer-events-none relative z-10 inline-flex items-center justify-center gap-2">
           {children}
         </span>
-        <GlassFilter id={filterId} />
       </Comp>
     );
   }
@@ -145,9 +110,6 @@ LiquidButton.displayName = 'LiquidButton';
 /** Specular Liquid Glass input shell matching LiquidButton's layered rim & shadow */
 const LiquidGlassInput = React.forwardRef(
   ({ icon: Icon, rightSlot, className, wrapperClassName, ...props }, ref) => {
-    const rawId = React.useId();
-    const filterId = `container-glass-in-${rawId.replace(/:/g, '')}`;
-
     return (
       <div
         className={cn(
@@ -164,7 +126,8 @@ const LiquidGlassInput = React.forwardRef(
           className="pointer-events-none absolute inset-0 -z-10 rounded-full"
           style={{
             background: 'var(--cb-glass)',
-            backdropFilter: `blur(14px) url("#${filterId}")`
+            backdropFilter: 'blur(14px)',
+            WebkitBackdropFilter: 'blur(14px)'
           }}
         />
         {Icon && (
@@ -181,7 +144,6 @@ const LiquidGlassInput = React.forwardRef(
           {...props}
         />
         {rightSlot && <div className="relative z-10 pr-3 shrink-0">{rightSlot}</div>}
-        <GlassFilter id={filterId} />
       </div>
     );
   }
