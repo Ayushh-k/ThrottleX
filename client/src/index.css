@@ -989,12 +989,14 @@ main > div > div > * {
 }
 .flex > .shrink-0,
 .flex > .whitespace-nowrap,
-.flex > button:has(> svg:only-child) {
+.flex > button[aria-label^="Close"],
+.flex > button[aria-label="Delete expense"] {
   flex-shrink: 0 !important;
   min-width: auto !important;
 }
-/* Keep every icon-only button (close X, call, delete, theme, bell) a perfect crisp circle */
-button:has(> svg:only-child):not(.cb-dock-btn):not(.mobile-liquid-item):not([data-no-liquid]) {
+/* Keep only true icon-only close buttons crisp circles (never use :only-child — it ignores text nodes!) */
+button[aria-label^="Close"]:not(.cb-dock-btn):not(.mobile-liquid-item):not([data-no-liquid]),
+button[aria-label="Delete expense"]:not(.cb-dock-btn):not([data-no-liquid]) {
   flex-shrink: 0 !important;
   aspect-ratio: 1 / 1;
   display: inline-flex;
