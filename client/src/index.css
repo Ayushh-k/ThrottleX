@@ -1003,12 +1003,6 @@ button[aria-label="Delete expense"]:not(.cb-dock-btn):not([data-no-liquid]) {
   align-items: center;
   justify-content: center;
 }
-/* Prevent fixed modal cards from overflowing horizontally on narrow phones */
-.fixed.inset-0 > div,
-.fixed.inset-0 > .liquid-glass-panel {
-  max-width: 100%;
-  min-width: 0;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .cb-mesh i { animation: none; }
