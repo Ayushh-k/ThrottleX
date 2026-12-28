@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { motion } from 'motion/react';
 import { LayoutDashboard, CalendarDays, Bike, Plus, Menu } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
@@ -543,65 +544,118 @@ export default function App() {
           </div>
         </main>
 
-        {/* Mobile Floating Corbel Pill Dock */}
+        {/* Mobile Floating iOS Liquid Glass Capsule Dock */}
         <div className="lg:hidden fixed inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 flex justify-center px-3 pointer-events-none">
           <nav
             aria-label="Mobile Navigation"
-            className="pointer-events-auto flex items-center gap-1 rounded-full p-1.5 backdrop-blur-2xl"
-            style={{
-              background: 'var(--cb-dock)',
-              color: 'var(--cb-on-dock)',
-              boxShadow: 'inset 0 0 0 1px var(--cb-rim), 0 18px 36px -12px rgba(0,0,0,0.65)'
-            }}
+            className="mobile-liquid-capsule pointer-events-auto relative flex items-center gap-1 rounded-full p-1.5"
           >
-            <button
-              onClick={() => setCurrentTab('dashboard')}
-              aria-label="Dashboard"
-              aria-current={currentTab === 'dashboard' ? 'page' : undefined}
-              className="cb-dock-btn"
-            >
-              <LayoutDashboard className="w-[18px] h-[18px]" />
-            </button>
+            {[
+              {
+                id: 'dashboard',
+                label: 'Dashboard',
+                icon: LayoutDashboard,
+                active: currentTab === 'dashboard',
+                onClick: () => setCurrentTab('dashboard')
+              },
+              {
+                id: 'rentals',
+                label: 'Rentals',
+                icon: CalendarDays,
+                active: currentTab === 'rentals' || currentTab === 'rental-detail',
+                onClick: () => {
+                  setSelectedRentalId(null);
+                  setCurrentTab('rentals');
+                }
+              }
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-no-liquid
+                  onClick={item.onClick}
+                  aria-label={item.label}
+                  aria-current={item.active ? 'page' : undefined}
+                  className="mobile-liquid-item relative w-12 h-11 rounded-full flex items-center justify-center transition-colors"
+                >
+                  {item.active && (
+                    <motion.span
+                      layoutId="mobile-liquid-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 28, mass: 0.72 }}
+                      className="mobile-liquid-pill absolute inset-0 rounded-full pointer-events-none"
+                    />
+                  )}
+                  <motion.span
+                    animate={{ scale: item.active ? 1.12 : 1 }}
+                    transition={{ type: 'spring', stiffness: 480, damping: 26 }}
+                    className="relative z-10 flex items-center justify-center"
+                    style={{ color: item.active ? 'var(--cb-accent)' : 'var(--cb-muted)' }}
+                  >
+                    <Icon className="w-[19px] h-[19px]" />
+                  </motion.span>
+                </button>
+              );
+            })}
 
             <button
-              onClick={() => {
-                setSelectedRentalId(null);
-                setCurrentTab('rentals');
-              }}
-              aria-label="Rentals"
-              aria-current={currentTab === 'rentals' || currentTab === 'rental-detail' ? 'page' : undefined}
-              className="cb-dock-btn"
-            >
-              <CalendarDays className="w-[18px] h-[18px]" />
-            </button>
-
-            <button
+              type="button"
               onClick={() => setIsQuickActionOpen(true)}
-              className="mx-1 w-11 h-11 rounded-full bg-brand-orange hover:bg-brand-orange-hover text-white shadow-glow flex items-center justify-center active:scale-90 transition-transform"
+              className="mx-1 w-12 h-11 rounded-full bg-brand-orange hover:bg-brand-orange-hover text-white flex items-center justify-center active:scale-90 transition-transform shrink-0"
               aria-label="Quick Actions"
             >
               <Plus className="w-5 h-5 stroke-[2.75]" />
             </button>
 
-            <button
-              onClick={() => {
-                setSelectedBikeId(null);
-                setCurrentTab('bikes');
-              }}
-              aria-label="Bikes"
-              aria-current={currentTab === 'bikes' || currentTab === 'bike-profile' ? 'page' : undefined}
-              className="cb-dock-btn"
-            >
-              <Bike className="w-[18px] h-[18px]" />
-            </button>
-
-            <button
-              onClick={() => setIsMobileSidebarOpen(true)}
-              aria-label="More pages"
-              className="cb-dock-btn"
-            >
-              <Menu className="w-[18px] h-[18px]" />
-            </button>
+            {[
+              {
+                id: 'bikes',
+                label: 'Bikes',
+                icon: Bike,
+                active: currentTab === 'bikes' || currentTab === 'bike-profile',
+                onClick: () => {
+                  setSelectedBikeId(null);
+                  setCurrentTab('bikes');
+                }
+              },
+              {
+                id: 'more',
+                label: 'More pages',
+                icon: Menu,
+                active: isMobileSidebarOpen,
+                onClick: () => setIsMobileSidebarOpen(true)
+              }
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-no-liquid
+                  onClick={item.onClick}
+                  aria-label={item.label}
+                  aria-current={item.active ? 'page' : undefined}
+                  className="mobile-liquid-item relative w-12 h-11 rounded-full flex items-center justify-center transition-colors"
+                >
+                  {item.active && (
+                    <motion.span
+                      layoutId="mobile-liquid-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 28, mass: 0.72 }}
+                      className="mobile-liquid-pill absolute inset-0 rounded-full pointer-events-none"
+                    />
+                  )}
+                  <motion.span
+                    animate={{ scale: item.active ? 1.12 : 1 }}
+                    transition={{ type: 'spring', stiffness: 480, damping: 26 }}
+                    className="relative z-10 flex items-center justify-center"
+                    style={{ color: item.active ? 'var(--cb-accent)' : 'var(--cb-muted)' }}
+                  >
+                    <Icon className="w-[19px] h-[19px]" />
+                  </motion.span>
+                </button>
+              );
+            })}
           </nav>
         </div>
       </div>
@@ -611,6 +665,8 @@ export default function App() {
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
         onNavigate={handleNavigate}
+        onTriggerAction={handleTriggerAction}
+        isSoloMode={isSoloMode}
       />
 
       <NotificationDrawer

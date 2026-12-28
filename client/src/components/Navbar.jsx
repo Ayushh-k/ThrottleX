@@ -107,14 +107,13 @@ export default function Navbar({
           <img src="/logo-x.png" alt="THROTTLEX" className="w-5 h-5 object-contain" />
         </button>
 
-        {/* Mobile Search Pill */}
+        {/* Mobile Search Pill (Liquid Glass) */}
         <button
+          type="button"
+          data-no-liquid
           onClick={onOpenSearch}
-          className="sm:hidden flex-1 min-w-0 flex items-center gap-2 px-3 py-1.5 rounded-full text-slate-400 text-xs h-9 max-w-[190px]"
-          style={{
-            background: 'var(--cb-glass)',
-            boxShadow: 'inset 0 0 0 1px var(--cb-rim)'
-          }}
+          className="liquid-glass-searchbar sm:hidden flex-1 min-w-0 flex items-center gap-2 px-3.5 rounded-full text-xs h-9 max-w-[190px] transition-transform active:scale-95"
+          style={{ color: 'var(--cb-muted)' }}
         >
           <Search className="w-4 h-4 text-brand-orange shrink-0" />
           <span className="truncate text-left">Search...</span>
@@ -147,18 +146,17 @@ export default function Navbar({
 
       {/* Right: Search, Balance, Quick Action, Theme, Notifications, Avatar */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        {/* Desktop Search Pill */}
+        {/* Desktop Search Pill (Liquid Glass) */}
         <button
+          type="button"
+          data-no-liquid
           onClick={onOpenSearch}
-          className="hidden sm:flex items-center gap-2 px-3 h-9 rounded-full text-slate-400 hover:text-[var(--cb-text)] text-xs transition-all"
-          style={{
-            background: 'var(--cb-glass)',
-            boxShadow: 'inset 0 0 0 1px var(--cb-rim)'
-          }}
+          className="liquid-glass-searchbar hidden sm:flex items-center gap-2 px-3.5 h-9 rounded-full text-xs transition-all hover:scale-[1.02] active:scale-95"
+          style={{ color: 'var(--cb-muted)' }}
           title="Search bikes, riders, rentals (Ctrl+K)"
         >
           <Search className="w-3.5 h-3.5 text-brand-orange shrink-0" />
-          <span className="hidden xl:inline">Search</span>
+          <span className="hidden xl:inline">Search...</span>
         </button>
 
         {/* Partner Balance Pill (Multi-partner only) */}
