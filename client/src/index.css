@@ -587,6 +587,8 @@ html.light .cb-tip .text-rose-500 { color: #f43f5e; }
 /* Keep solid action buttons crisp white in light mode */
 html.light button.bg-brand-orange,
 html.light button.bg-brand-orange *,
+html.light button[class*="bg-brand-orange/90"],
+html.light button[class*="bg-brand-orange/90"] *,
 html.light button.bg-emerald-600,
 html.light button.bg-emerald-600 *,
 html.light button.bg-rose-600,
@@ -718,15 +720,31 @@ button, a {
 ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 9999px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--cb-accent); }
 
-.dark input, .dark select, .dark textarea {
+.dark input:not(.liquid-glass-native), .dark select, .dark textarea {
   background-color: var(--cb-surface);
   border-color: var(--cb-line-2);
   color: var(--cb-text);
 }
-.dark input:focus, .dark select:focus, .dark textarea:focus {
+.dark input:not(.liquid-glass-native):focus, .dark select:focus, .dark textarea:focus {
   border-color: var(--cb-accent);
   outline: none;
   box-shadow: 0 0 0 1px var(--cb-accent);
+}
+
+/* Keep Liquid Glass inputs transparent so the layered specular bezel shows through */
+html.light input.liquid-glass-native,
+html.dark input.liquid-glass-native,
+.dark input.liquid-glass-native,
+input.liquid-glass-native,
+input.liquid-glass-native:focus {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--cb-text) !important;
+}
+html.light input.liquid-glass-native::placeholder,
+html.dark input.liquid-glass-native::placeholder {
+  color: var(--cb-faint) !important;
 }
 
 .cb-noscroll { scrollbar-width: none; }

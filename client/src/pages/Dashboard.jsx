@@ -55,6 +55,7 @@ import {
   CorbelBookingHeatmap,
   CorbelBookingsDonut
 } from '../components/ui/corbel-charts';
+import { LiquidButton } from '../components/ui/liquid-glass-button';
 
 const PIE_COLORS = ['#FF5500', '#38BDF8', '#34D399', '#FBBF24', '#A78BFA', '#F43F5E', '#94A3B8'];
 
@@ -129,27 +130,34 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
           </p>
         </div>
 
-        {/* Quick Action Pill Row */}
+        {/* Quick Action Pill Row (Liquid Glass Buttons) */}
         <div className="flex flex-wrap items-center gap-2">
-          <button
+          <LiquidButton
+            type="button"
+            variant="accent"
+            size="default"
             onClick={() => onTriggerAction('new_rental')}
-            className="px-3.5 py-2 text-xs font-bold bg-brand-orange hover:bg-brand-orange-hover text-white rounded-xl shadow-glow-sm transition-all"
+            className="font-bold"
           >
             + New Rental
-          </button>
-          <button
+          </LiquidButton>
+          <LiquidButton
+            type="button"
+            size="default"
             onClick={() => onTriggerAction('add_expense')}
-            className="px-3 py-2 text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-brand-border rounded-xl transition-all"
+            className="font-semibold"
           >
             + Add Expense
-          </button>
+          </LiquidButton>
           {!soloActive && (
-            <button
+            <LiquidButton
+              type="button"
+              size="default"
               onClick={() => onTriggerAction('record_settlement')}
-              className="px-3 py-2 text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-200 border border-brand-border rounded-xl transition-all"
+              className="font-semibold"
             >
               Settle Partners
-            </button>
+            </LiquidButton>
           )}
         </div>
       </div>

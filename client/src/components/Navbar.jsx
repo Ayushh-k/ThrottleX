@@ -17,6 +17,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useNotifications } from '../context/NotificationContext';
 import { formatINR } from '../utils/formatters';
 import { CorbelPillTabs } from './ui/corbel-primitives';
+import { LiquidButton } from './ui/liquid-glass-button';
 import EditProfileModal from './modals/EditProfileModal';
 
 const HEADER_TABS = [
@@ -183,14 +184,17 @@ export default function Navbar({
           </div>
         )}
 
-        {/* Quick Action Pill (Desktop) */}
-        <button
+        {/* Quick Action Pill (Desktop - Liquid Glass) */}
+        <LiquidButton
+          type="button"
+          variant="accent"
+          size="default"
           onClick={onOpenQuickAction}
-          className="hidden sm:flex items-center gap-1.5 px-3.5 h-9 rounded-full bg-brand-orange hover:bg-brand-orange-hover text-white text-xs font-bold shadow-glow-sm transition-all shrink-0 active:scale-95"
+          className="hidden sm:inline-flex font-bold shrink-0 px-3.5"
         >
           <Plus className="w-4 h-4" />
           <span className="hidden md:inline">Action</span>
-        </button>
+        </LiquidButton>
 
         {/* Theme Toggle */}
         <button

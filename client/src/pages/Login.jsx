@@ -16,6 +16,8 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { CorbelMesh } from '../components/ui/corbel-primitives';
+import ShapeGrid from '../components/ui/ShapeGrid';
+import { LiquidButton, LiquidGlassInput } from '../components/ui/liquid-glass-button';
 
 export default function Login() {
   const { login } = useAuth();
@@ -73,6 +75,27 @@ export default function Login() {
     <div className="relative isolate min-h-screen bg-brand-dark text-[var(--cb-text)] flex flex-col justify-between overflow-hidden font-sans selection:bg-brand-orange selection:text-white">
       {/* Corbel Ambient Drifting Mesh Background */}
       <CorbelMesh />
+
+      {/* Interactive React Bits ShapeGrid Background */}
+      <div className="fixed inset-0 z-0">
+        <ShapeGrid
+          shape="square"
+          direction="diagonal"
+          lineColor={isDark ? '#2a2734' : '#cbd5e1'}
+          hoverColor={isDark ? '#ff6a1a' : '#e64d00'}
+          hoverFillColor={isDark ? '#ff6a1a' : '#e64d00'}
+          fillOpacity={isDark ? 0.14 : 0.1}
+          cellSize={44}
+          speed={0.4}
+          tiltX={0}
+          tiltY={0}
+          glow={0.35}
+          fade={0.9}
+          opacity={isDark ? 0.72 : 0.65}
+          clickCascade
+          intro
+        />
+      </div>
 
       {/* Top-right Theme Toggle */}
       <button
@@ -263,78 +286,73 @@ export default function Login() {
 
             {/* Login Form */}
             <form onSubmit={handleLogin} className="space-y-4" noValidate>
-              {/* Email Input */}
+              {/* Email Input (Liquid Glass) */}
               <div className="space-y-1.5">
                 <label
                   htmlFor="login-email"
-                  className="text-xs font-semibold text-slate-300 block"
+                  className="text-xs font-semibold text-[var(--cb-muted)] block pl-1"
                 >
                   Email Address
                 </label>
-                <div className="relative group">
-                  <Mail className="w-4 h-4 text-slate-400 group-focus-within:text-brand-orange absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors pointer-events-none" />
-                  <input
-                    id="login-email"
-                    type="email"
-                    name="email"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      if (error) setError('');
-                    }}
-                    placeholder="name@throttlex.com"
-                    disabled={loading}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-brand-border bg-brand-dark/90 text-sm text-white placeholder-slate-500 hover:border-slate-600 focus:outline-none focus:border-brand-orange focus:ring-1 focus:ring-brand-orange/40 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
-                    required
-                  />
-                </div>
+                <LiquidGlassInput
+                  id="login-email"
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  icon={Mail}
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (error) setError('');
+                  }}
+                  placeholder="name@throttlex.com"
+                  disabled={loading}
+                  required
+                />
               </div>
 
-              {/* Password Input */}
+              {/* Password Input (Liquid Glass) */}
               <div className="space-y-1.5">
                 <label
                   htmlFor="login-password"
-                  className="text-xs font-semibold text-slate-300 block"
+                  className="text-xs font-semibold text-[var(--cb-muted)] block pl-1"
                 >
                   Password
                 </label>
-                <div className="relative group">
-                  <Lock className="w-4 h-4 text-slate-400 group-focus-within:text-brand-orange absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors pointer-events-none" />
-                  <input
-                    id="login-password"
-                    type={showPassword ? 'text' : 'password'}
-                    name="password"
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => {
-                      setPassword(e.target.value);
-                      if (error) setError('');
-                    }}
-                    placeholder="••••••••"
-                    disabled={loading}
-                    className="w-full pl-10 pr-11 py-3 rounded-xl border border-brand-border bg-brand-dark/90 text-sm text-white placeholder-slate-500 hover:border-slate-600 focus:outline-none focus:border-brand-orange focus:ring-1 focus:ring-brand-orange/40 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
-                    required
-                  />
-                  {/* Password Visibility Eye Toggle */}
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 focus:outline-none focus:text-brand-orange p-1 rounded-md transition-colors"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="w-4 h-4" />
-                    ) : (
-                      <Eye className="w-4 h-4" />
-                    )}
-                  </button>
-                </div>
+                <LiquidGlassInput
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  name="password"
+                  autoComplete="current-password"
+                  icon={Lock}
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (error) setError('');
+                  }}
+                  placeholder="••••••••"
+                  disabled={loading}
+                  required
+                  rightSlot={
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="text-[var(--cb-muted)] hover:text-[var(--cb-text)] focus:outline-none p-1.5 rounded-full transition-colors"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  }
+                />
               </div>
 
               {/* Remember Me & Forgot Password Row */}
-              <div className="flex items-center justify-between pt-0.5 text-xs">
-                <label className="flex items-center gap-2 cursor-pointer select-none text-slate-300 hover:text-white transition-colors">
+              <div className="flex items-center justify-between pt-0.5 text-xs px-1">
+                <label className="flex items-center gap-2 cursor-pointer select-none text-[var(--cb-muted)] hover:text-[var(--cb-text)] transition-colors">
                   <input
                     type="checkbox"
                     checked={rememberMe}
@@ -347,30 +365,34 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setShowForgotModal(true)}
-                  className="text-slate-400 hover:text-brand-orange transition-colors font-medium hover:underline focus:outline-none"
+                  className="text-[var(--cb-muted)] hover:text-brand-orange transition-colors font-medium hover:underline focus:outline-none"
                 >
                   Forgot password?
                 </button>
               </div>
 
-              {/* Primary Sign-In Button */}
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-3.5 px-4 text-xs font-bold font-display uppercase tracking-wider bg-brand-orange hover:bg-brand-orange-hover text-white rounded-xl shadow-glow hover:shadow-[0_0_25px_rgba(255,85,0,0.45)] transition-all duration-200 flex items-center justify-center gap-2 mt-2 disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.99]"
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                    <span>Signing in...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>SIGN IN</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
+              {/* Primary Sign-In Button (Liquid Glass Button) */}
+              <div className="pt-2">
+                <LiquidButton
+                  type="submit"
+                  variant="accent"
+                  size="xl"
+                  disabled={loading}
+                  className="w-full font-display font-bold uppercase tracking-wider text-xs"
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                      <span>Signing in...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>SIGN IN</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </LiquidButton>
+              </div>
             </form>
 
             {/* Portal Badge */}
@@ -409,13 +431,14 @@ export default function Login() {
               Please contact your managing partner or system administrator to reset or re-issue your login credentials.
             </p>
 
-            <button
+            <LiquidButton
               type="button"
               onClick={() => setShowForgotModal(false)}
-              className="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition-all"
+              size="lg"
+              className="w-full font-semibold"
             >
               Understood
-            </button>
+            </LiquidButton>
           </div>
         </div>
       )}
