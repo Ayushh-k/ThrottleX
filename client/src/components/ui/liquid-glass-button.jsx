@@ -87,15 +87,14 @@ const LiquidButton = React.forwardRef(
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 rounded-full transition-all shadow-[0_0_6px_rgba(0,0,0,0.03),0_2px_8px_rgba(0,0,0,0.12),inset_3px_3px_0.5px_-3px_rgba(0,0,0,0.5),inset_-3px_-3px_0.5px_-3px_rgba(0,0,0,0.4),inset_1px_1px_1px_-0.5px_rgba(0,0,0,0.28),inset_-1px_-1px_1px_-0.5px_rgba(0,0,0,0.28),inset_0_0_6px_4px_rgba(255,255,255,0.22),0_0_12px_rgba(255,255,255,0.12)] dark:shadow-[0_0_8px_rgba(0,0,0,0.18),0_4px_14px_rgba(0,0,0,0.34),inset_3px_3px_0.5px_-3.5px_rgba(255,255,255,0.26),inset_-3px_-3px_0.5px_-3.5px_rgba(255,255,255,0.62),inset_1px_1px_1px_-0.5px_rgba(255,255,255,0.45),inset_-1px_-1px_1px_-0.5px_rgba(255,255,255,0.38),inset_0_0_6px_5px_rgba(255,255,255,0.08),inset_0_0_2px_2px_rgba(255,255,255,0.05)]"
+          className="pointer-events-none absolute inset-0 z-0 rounded-full transition-all shadow-[0_0_6px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.08),inset_3px_3px_0.5px_-3px_rgba(0,0,0,0.9),inset_-3px_-3px_0.5px_-3px_rgba(0,0,0,0.85),inset_1px_1px_1px_-0.5px_rgba(0,0,0,0.6),inset_-1px_-1px_1px_-0.5px_rgba(0,0,0,0.6),inset_0_0_6px_6px_rgba(0,0,0,0.12),inset_0_0_2px_2px_rgba(0,0,0,0.06),0_0_12px_rgba(255,255,255,0.15)] dark:shadow-[0_0_8px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.08),inset_3px_3px_0.5px_-3.5px_rgba(255,255,255,0.09),inset_-3px_-3px_0.5px_-3.5px_rgba(255,255,255,0.85),inset_1px_1px_1px_-0.5px_rgba(255,255,255,0.6),inset_-1px_-1px_1px_-0.5px_rgba(255,255,255,0.6),inset_0_0_6px_6px_rgba(255,255,255,0.12),inset_0_0_2px_2px_rgba(255,255,255,0.06),0_0_12px_rgba(0,0,0,0.15)]"
         />
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 rounded-full"
           style={{
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
-            backgroundImage: 'linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.04) 46%, rgba(0,0,0,0.12) 100%)'
+            backdropFilter: 'blur(10px) saturate(165%)',
+            WebkitBackdropFilter: 'blur(10px) saturate(165%)'
           }}
         />
         <span className="pointer-events-none relative z-10 inline-flex items-center justify-center gap-2">
@@ -119,15 +118,15 @@ const LiquidGlassInput = React.forwardRef(
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 rounded-full transition-all shadow-[0_0_6px_rgba(0,0,0,0.04),0_2px_8px_rgba(0,0,0,0.08),inset_3px_3px_0.5px_-3px_rgba(0,0,0,0.55),inset_-3px_-3px_0.5px_-3px_rgba(0,0,0,0.45),inset_1px_1px_1px_-0.5px_rgba(0,0,0,0.28),inset_-1px_-1px_1px_-0.5px_rgba(0,0,0,0.28),inset_0_0_6px_4px_rgba(255,255,255,0.22),0_0_12px_rgba(255,255,255,0.12)] dark:shadow-[0_0_8px_rgba(0,0,0,0.18),0_4px_14px_rgba(0,0,0,0.32),inset_3px_3px_0.5px_-3.5px_rgba(255,255,255,0.2),inset_-3px_-3px_0.5px_-3.5px_rgba(255,255,255,0.6),inset_1px_1px_1px_-0.5px_rgba(255,255,255,0.42),inset_-1px_-1px_1px_-0.5px_rgba(255,255,255,0.38),inset_0_0_6px_5px_rgba(255,255,255,0.07),inset_0_0_2px_2px_rgba(255,255,255,0.04)] group-focus-within:ring-2 group-focus-within:ring-brand-orange/50"
+          className="pointer-events-none absolute inset-0 z-0 rounded-full transition-all shadow-[0_0_6px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.08),inset_3px_3px_0.5px_-3px_rgba(0,0,0,0.9),inset_-3px_-3px_0.5px_-3px_rgba(0,0,0,0.85),inset_1px_1px_1px_-0.5px_rgba(0,0,0,0.6),inset_-1px_-1px_1px_-0.5px_rgba(0,0,0,0.6),inset_0_0_6px_6px_rgba(0,0,0,0.12),inset_0_0_2px_2px_rgba(0,0,0,0.06),0_0_12px_rgba(255,255,255,0.15)] dark:shadow-[0_0_8px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.08),inset_3px_3px_0.5px_-3.5px_rgba(255,255,255,0.09),inset_-3px_-3px_0.5px_-3.5px_rgba(255,255,255,0.85),inset_1px_1px_1px_-0.5px_rgba(255,255,255,0.6),inset_-1px_-1px_1px_-0.5px_rgba(255,255,255,0.6),inset_0_0_6px_6px_rgba(255,255,255,0.12),inset_0_0_2px_2px_rgba(255,255,255,0.06),0_0_12px_rgba(0,0,0,0.15)] group-focus-within:ring-2 group-focus-within:ring-brand-orange/50"
         />
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 rounded-full"
           style={{
-            background: 'var(--cb-glass)',
-            backdropFilter: 'blur(14px)',
-            WebkitBackdropFilter: 'blur(14px)'
+            background: 'rgba(255, 255, 255, 0.08)',
+            backdropFilter: 'blur(12px) saturate(165%)',
+            WebkitBackdropFilter: 'blur(12px) saturate(165%)'
           }}
         />
         {Icon && (
