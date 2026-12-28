@@ -563,6 +563,16 @@ html.light .border-white\/\[0\.06\] {
   border-color: rgba(15, 23, 42, 0.13);
 }
 
+/* Convert hardcoded dark modal/panel backgrounds cleanly to Light Mode glass */
+html.light :not(.fixed):where(.bg-slate-900, [class*="bg-slate-900/"], .bg-slate-950, [class*="bg-slate-950/"], [class*="bg-[#0c1322"]) {
+  background-color: rgba(251, 252, 253, 0.94) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: var(--cb-text);
+}
+html.light :not(.fixed):where(.bg-black\/20, .bg-black\/30, .bg-black\/40) {
+  background-color: rgba(15, 23, 42, 0.06) !important;
+}
+
 /* Light-mode inputs, selects, textareas */
 html.light input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 html.light select,
@@ -646,8 +656,7 @@ html.light .cb-dock-btn .cb-tipr {
 }
 
 .animate-page-enter {
-  animation: pageEnter 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: opacity, transform;
+  animation: pageEnter 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .card-pressable {

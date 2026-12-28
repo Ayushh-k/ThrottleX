@@ -417,9 +417,9 @@ export default function Customers({ onTriggerAction, refreshKey }) {
               setActiveDocViewer(null);
             }
           }}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-md animate-fade-in overflow-y-auto"
+          className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-md animate-modal-backdrop overflow-y-auto"
         >
-          <div className="relative w-full max-w-3xl bg-slate-900/90 sm:bg-slate-900/75 backdrop-blur-2xl border border-white/20 rounded-t-3xl sm:rounded-2xl shadow-[0_25px_60px_rgba(0,0,0,0.7)] overflow-hidden my-0 sm:my-8 flex flex-col max-h-[95vh] sm:max-h-[90vh]">
+          <div className="liquid-glass-panel relative w-full max-w-3xl border border-brand-border rounded-t-3xl sm:rounded-[24px] overflow-hidden my-0 sm:my-8 flex flex-col max-h-[94vh] sm:max-h-[90vh] animate-mac-modal">
             {/* Mobile Pull Indicator */}
             <div className="sm:hidden flex justify-center pt-2.5 pb-1 bg-white/[0.04]">
               <div className="w-12 h-1.5 rounded-full bg-slate-700" />
