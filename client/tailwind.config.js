@@ -9,7 +9,7 @@ export default {
     extend: {
       colors: {
         brand: {
-          orange: 'var(--cb-accent, #FF5500)',
+          orange: 'rgb(var(--cb-accent-rgb, 230 77 0) / <alpha-value>)',
           'orange-hover': 'var(--cb-accent-hover, #FF4000)',
           'orange-glow': 'rgba(255, 85, 0, 0.25)',
           'orange-subtle': 'var(--cb-primary-soft, rgba(255, 85, 0, 0.1))',

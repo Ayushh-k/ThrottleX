@@ -901,46 +901,49 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
             </button>
           </div>
 
-          <div className="space-y-2 flex-1 overflow-y-auto">
+          <div className="space-y-2 flex-1 overflow-y-auto min-w-0">
             {recentTransactions.length === 0 ? (
               <p className="py-8 text-center text-xs text-slate-400">No transactions recorded yet.</p>
             ) : (
               recentTransactions.map((tx) => (
                 <div
                   key={tx._id}
-                  className="p-3 rounded-xl bg-brand-surface border border-brand-border/60 flex items-center justify-between text-xs hover:border-brand-border transition-colors"
+                  className="p-3 rounded-xl bg-brand-surface border border-brand-border/60 hover:border-brand-border transition-colors min-w-0 overflow-hidden"
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="text-[11px] text-slate-400 font-mono whitespace-nowrap">
-                      {formatDate(tx.date)}
-                    </span>
-                    <div>
-                      <p className="font-semibold text-white truncate max-w-xs sm:max-w-md">
-                        {tx.description}
-                      </p>
-                      <p className="text-[10px] text-slate-400">
-                        {tx.paidByPartner ? `Paid by ${tx.paidByPartner.name}` : ''}
-                        {tx.receivedByPartner ? `Received by ${tx.receivedByPartner.name}` : ''}
-                        {tx.paymentMethod ? ` • ${tx.paymentMethod.toUpperCase()}` : ''}
-                      </p>
+                  <div className="flex items-start sm:items-center justify-between gap-2.5 min-w-0">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 min-w-0 flex-1">
+                      <span className="hidden sm:inline text-[11px] text-slate-400 font-mono whitespace-nowrap shrink-0">
+                        {formatDate(tx.date)}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-white text-xs sm:text-[13px] truncate">
+                          {tx.description}
+                        </p>
+                        <p className="text-[10px] sm:text-[11px] text-slate-400 truncate mt-0.5">
+                          <span className="sm:hidden font-mono">{formatDate(tx.date)} · </span>
+                          {tx.paidByPartner ? `Paid by ${tx.paidByPartner.name}` : ''}
+                          {tx.receivedByPartner ? `Received by ${tx.receivedByPartner.name}` : ''}
+                          {tx.paymentMethod ? ` · ${tx.paymentMethod.toUpperCase()}` : ''}
+                        </p>
+                      </div>
                     </div>
-                  </div>
 
-                  <span
-                    className={`font-bold font-display text-sm whitespace-nowrap ml-2 ${
-                      tx.balanceImpact === 'credit'
-                        ? 'text-emerald-400'
+                    <span
+                      className={`font-bold font-display text-xs sm:text-sm whitespace-nowrap shrink-0 ${
+                        tx.balanceImpact === 'credit'
+                          ? 'text-emerald-400'
+                          : tx.balanceImpact === 'debit'
+                          ? 'text-rose-400'
+                          : 'text-sky-400'
+                      }`}
+                    >
+                      {tx.balanceImpact === 'credit'
+                        ? `+${formatINR(tx.amount)}`
                         : tx.balanceImpact === 'debit'
-                        ? 'text-rose-400'
-                        : 'text-sky-400'
-                    }`}
-                  >
-                    {tx.balanceImpact === 'credit'
-                      ? `+${formatINR(tx.amount)}`
-                      : tx.balanceImpact === 'debit'
-                      ? `-${formatINR(tx.amount)}`
-                      : formatINR(tx.amount)}
-                  </span>
+                        ? `-${formatINR(tx.amount)}`
+                        : formatINR(tx.amount)}
+                    </span>
+                  </div>
                 </div>
               ))
             )}

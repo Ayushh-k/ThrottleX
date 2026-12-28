@@ -51,7 +51,7 @@ const liquidbuttonVariants = cva(
     variants: {
       variant: {
         default: 'bg-transparent hover:scale-[1.03] active:scale-[0.98] text-[var(--cb-text)]',
-        accent: 'bg-brand-orange/90 hover:bg-brand-orange hover:scale-[1.02] active:scale-[0.98] text-white',
+        accent: 'bg-brand-orange hover:bg-brand-orange-hover hover:scale-[1.02] active:scale-[0.98] text-white',
         destructive: 'bg-rose-600/90 text-white hover:bg-rose-600',
         outline: 'border border-brand-border bg-transparent hover:bg-white/10 text-[var(--cb-text)]',
         secondary: 'bg-white/10 text-[var(--cb-text)] hover:opacity-85',
