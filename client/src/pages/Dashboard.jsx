@@ -967,9 +967,9 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
             </div>
 
             {/* Header */}
-            <div className="flex items-start justify-between gap-3 p-4 sm:p-5 border-b border-brand-border shrink-0">
-              <div className="flex items-start gap-3 min-w-0">
-                <div className={`p-2.5 rounded-xl border ${
+            <div className="flex items-start justify-between gap-3 p-4 sm:p-5 border-b border-brand-border shrink-0 min-w-0">
+              <div className="flex items-start gap-3 min-w-0 flex-1">
+                <div className={`p-2.5 rounded-xl border shrink-0 flex items-center justify-center ${
                   activeCashModal === 'upi' ? 'bg-sky-500/15 border-sky-500/30 text-sky-400' :
                   activeCashModal === 'cash' ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400' :
                   activeCashModal === 'bank' ? 'bg-purple-500/15 border-purple-500/30 text-purple-400' :
@@ -982,29 +982,29 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
                   {activeCashModal === 'customer_pending' && <Coins className="w-5 h-5" />}
                   {activeCashModal === 'partner_payable' && <Scale className="w-5 h-5" />}
                 </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-base font-bold font-display text-white">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <h3 className="text-sm sm:text-base font-bold font-display text-white leading-snug">
                       {activeCashModal === 'upi' && 'UPI Accounts & QR Payments'}
                       {activeCashModal === 'cash' && 'Physical Cash in Hand'}
                       {activeCashModal === 'bank' && 'Bank Accounts & IMPS Balance'}
                       {activeCashModal === 'customer_pending' && 'Customer Pending & Receivables'}
                       {activeCashModal === 'partner_payable' && 'Partner Payable & Settlements'}
                     </h3>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/10 text-slate-300 font-semibold uppercase">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/10 text-slate-300 font-semibold uppercase whitespace-nowrap shrink-0">
                       {activeCashModal === 'upi' && 'PhonePe / GPay / Paytm'}
-                      {activeCashModal === 'cash' && 'Shop Counter Cash'}
+                      {activeCashModal === 'cash' && 'Counter Cash'}
                       {activeCashModal === 'bank' && 'Company Bank'}
                       {activeCashModal === 'customer_pending' && `${cashFlow.pendingCustomersList?.length || 0} Riders`}
-                      {activeCashModal === 'partner_payable' && 'Splitwise Settlements'}
+                      {activeCashModal === 'partner_payable' && 'Settlements'}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    {activeCashModal === 'upi' && 'Complete breakdown of QR scans, customer GPay/PhonePe payments, and UPI expenses'}
-                    {activeCashModal === 'cash' && 'Breakdown of physical currency received from riders vs cash operational expenses'}
-                    {activeCashModal === 'bank' && 'Direct IMPS, bank transfers, and partner capital investments in company accounts'}
-                    {activeCashModal === 'customer_pending' && 'Uncollected rental balances with direct 1-tap WhatsApp reminder'}
-                    {activeCashModal === 'partner_payable' && 'Internal settlements between partners for bike repairs and collections'}
+                  <p className="text-[11px] sm:text-xs text-slate-400 mt-1 leading-relaxed">
+                    {activeCashModal === 'upi' && 'Breakdown of QR scans, GPay/PhonePe payments, and UPI expenses'}
+                    {activeCashModal === 'cash' && 'Physical currency received from riders vs cash expenses'}
+                    {activeCashModal === 'bank' && 'Direct IMPS, bank transfers, and capital investments'}
+                    {activeCashModal === 'customer_pending' && 'Uncollected rental balances with 1-tap WhatsApp reminder'}
+                    {activeCashModal === 'partner_payable' && 'Internal settlements between partners for repairs and collections'}
                   </p>
                 </div>
               </div>
@@ -1012,14 +1012,15 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
               <button
                 type="button"
                 onClick={() => setActiveCashModal(null)}
-                className="p-1.5 text-slate-400 hover:text-white rounded-lg bg-white/10 hover:bg-white/20 transition-all border border-white/10"
+                aria-label="Close"
+                className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-slate-400 hover:text-white bg-white/10 hover:bg-white/20 transition-all"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="p-5 space-y-4 overflow-y-auto flex-1">
+            <div className="p-4 sm:p-5 space-y-4 overflow-y-auto overflow-x-hidden flex-1 min-w-0">
               {/* Plain-English / Hinglish Educational Explain Box */}
               <div className={`p-3.5 rounded-xl border text-xs space-y-1.5 ${
                 activeCashModal === 'upi' ? 'bg-sky-500/10 border-sky-500/30' :
@@ -1069,39 +1070,39 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
 
               {/* Financial Summary Strip */}
               {['upi', 'cash', 'bank'].includes(activeCashModal) && (
-                <div className="grid grid-cols-3 gap-2.5 p-3 rounded-xl bg-white/[0.03] border border-white/10 text-center text-xs">
-                  <div>
-                    <span className="text-[10px] text-emerald-400 font-semibold block uppercase">Total Inflows (+)</span>
-                    <p className="text-base font-bold font-mono text-emerald-400 mt-0.5">
+                <div className="grid grid-cols-3 gap-2 p-2.5 sm:p-3 rounded-xl bg-white/[0.03] border border-white/10 text-center text-xs min-w-0">
+                  <div className="min-w-0">
+                    <span className="text-[9px] sm:text-[10px] text-emerald-400 font-semibold block uppercase truncate">Inflows (+)</span>
+                    <p className="text-xs sm:text-base font-bold font-mono text-emerald-400 mt-0.5 whitespace-nowrap">
                       +{formatINR(
                         activeCashModal === 'upi' ? ((cashFlow.breakdown?.inflows?.payments?.upi || 0) + (cashFlow.breakdown?.inflows?.capital?.upi || 0)) :
                         activeCashModal === 'cash' ? ((cashFlow.breakdown?.inflows?.payments?.cash || 0) + (cashFlow.breakdown?.inflows?.capital?.cash || 0)) :
                         ((cashFlow.breakdown?.inflows?.payments?.bank || 0) + (cashFlow.breakdown?.inflows?.capital?.bank || 0))
                       )}
                     </p>
-                    <span className="text-[9px] text-slate-500">Payments & Capital</span>
+                    <span className="text-[9px] text-slate-500 hidden sm:inline">Payments & Capital</span>
                   </div>
-                  <div>
-                    <span className="text-[10px] text-rose-400 font-semibold block uppercase">Total Outflows (−)</span>
-                    <p className="text-base font-bold font-mono text-rose-400 mt-0.5">
+                  <div className="min-w-0">
+                    <span className="text-[9px] sm:text-[10px] text-rose-400 font-semibold block uppercase truncate">Outflows (−)</span>
+                    <p className="text-xs sm:text-base font-bold font-mono text-rose-400 mt-0.5 whitespace-nowrap">
                       −{formatINR(
                         activeCashModal === 'upi' ? (cashFlow.breakdown?.outflows?.expenses?.upi || 0) :
                         activeCashModal === 'cash' ? (cashFlow.breakdown?.outflows?.expenses?.cash || 0) :
                         (cashFlow.breakdown?.outflows?.expenses?.bank || 0)
                       )}
                     </p>
-                    <span className="text-[9px] text-slate-500">Expenses & Fuel</span>
+                    <span className="text-[9px] text-slate-500 hidden sm:inline">Expenses & Fuel</span>
                   </div>
-                  <div>
-                    <span className="text-[10px] text-white font-semibold block uppercase">Net Liquid Balance</span>
-                    <p className="text-base font-bold font-mono text-white mt-0.5">
+                  <div className="min-w-0">
+                    <span className="text-[9px] sm:text-[10px] text-white font-semibold block uppercase truncate">Net Balance</span>
+                    <p className="text-xs sm:text-base font-bold font-mono text-white mt-0.5 whitespace-nowrap">
                       {formatINR(
                         activeCashModal === 'upi' ? (cashFlow.upi || 0) :
                         activeCashModal === 'cash' ? (cashFlow.cashInHand || 0) :
                         (cashFlow.bank || 0)
                       )}
                     </p>
-                    <span className="text-[9px] text-sky-400 font-semibold">Available Now</span>
+                    <span className="text-[9px] text-sky-400 font-semibold hidden sm:inline">Available Now</span>
                   </div>
                 </div>
               )}
@@ -1113,16 +1114,16 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
                     <Users className="w-3.5 h-3.5 text-brand-orange" />
                     Yeh {activeCashModal.toUpperCase()} Balance Kis Partner Ke Paas Hai?
                   </h4>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
                     {cashFlow.partnerHoldings.map((h) => {
                       const amount = activeCashModal === 'upi' ? h.upi : activeCashModal === 'cash' ? h.cash : h.bank;
                       return (
-                        <div key={h.partnerId} className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-between">
-                          <div>
-                            <p className="font-semibold text-white text-xs">{h.name}</p>
-                            <p className="text-[10px] text-slate-400">Personal holding</p>
+                        <div key={h.partnerId} className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-between gap-2 min-w-0 overflow-hidden">
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold text-white text-xs truncate">{h.name}</p>
+                            <p className="text-[10px] text-slate-400 truncate">Personal holding</p>
                           </div>
-                          <span className={`text-xs font-bold font-mono ${amount >= 0 ? 'text-sky-300' : 'text-rose-400'}`}>
+                          <span className={`text-xs font-bold font-mono whitespace-nowrap shrink-0 ${amount >= 0 ? 'text-sky-300' : 'text-rose-400'}`}>
                             {formatINR(amount || 0)}
                           </span>
                         </div>
@@ -1134,36 +1135,38 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
 
               {/* Tabs for Inflows vs Outflows */}
               {['upi', 'cash', 'bank'].includes(activeCashModal) && (
-                <div className="space-y-3 pt-2">
-                  <div className="flex items-center gap-2 border-b border-white/10 pb-2">
+                <div className="space-y-3 pt-2 min-w-0">
+                  <div className="flex items-center gap-2 border-b border-white/10 pb-2.5">
                     <button
                       type="button"
                       onClick={() => setCashModalTab('inflows')}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                      className={`flex-1 px-3 py-2 rounded-full text-xs font-semibold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
                         cashModalTab === 'inflows'
-                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                          ? 'bg-emerald-500/20 text-emerald-300'
                           : 'text-slate-400 hover:text-white'
                       }`}
                     >
-                      <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-400" />
-                      Customer Payments (+ Inflows)
+                      <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <span className="sm:hidden">Inflows (+)</span>
+                      <span className="hidden sm:inline">Customer Payments (+ Inflows)</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setCashModalTab('outflows')}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                      className={`flex-1 px-3 py-2 rounded-full text-xs font-semibold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
                         cashModalTab === 'outflows'
-                          ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                          ? 'bg-rose-500/20 text-rose-300'
                           : 'text-slate-400 hover:text-white'
                       }`}
                     >
-                      <ArrowUpRight className="w-3.5 h-3.5 text-rose-400" />
-                      Business Expenses (− Outflows)
+                      <ArrowUpRight className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                      <span className="sm:hidden">Outflows (−)</span>
+                      <span className="hidden sm:inline">Business Expenses (− Outflows)</span>
                     </button>
                   </div>
 
                   {/* Transaction List */}
-                  <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                  <div className="space-y-2 max-h-60 overflow-y-auto overflow-x-hidden pr-0.5 min-w-0">
                     {cashModalTab === 'inflows' ? (
                       (() => {
                         const list =
@@ -1178,19 +1181,22 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
                           );
                         }
                         return list.map((item) => (
-                          <div key={item.id} className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between text-xs hover:border-white/20 transition-all">
-                            <div>
-                              <div className="flex items-center gap-1.5">
-                                <strong className="text-white">{item.customerName}</strong>
+                          <div key={item.id} className="p-2.5 sm:p-3 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-2.5 text-xs min-w-0 overflow-hidden">
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
+                                <strong className="text-white truncate">{item.customerName}</strong>
                                 {item.rentalNumber && (
-                                  <span className="text-[10px] text-slate-400 font-mono">#{item.rentalNumber}</span>
+                                  <span className="text-[10px] text-slate-400 font-mono whitespace-nowrap shrink-0">#{item.rentalNumber}</span>
                                 )}
                               </div>
-                              <p className="text-[10px] text-slate-400 mt-0.5">
-                                {item.bikeName} {item.bikeReg && `(${item.bikeReg})`} • Received by: <span className="text-slate-300 font-semibold">{item.partnerName}</span> • {formatDate(item.date)}
+                              <p className="text-[10px] text-slate-400 mt-0.5 truncate">
+                                {item.bikeName}{item.bikeReg ? ` (${item.bikeReg})` : ''}
+                              </p>
+                              <p className="text-[10px] text-slate-400 truncate">
+                                By <span className="text-slate-300 font-semibold">{item.partnerName}</span> · {formatDate(item.date)}
                               </p>
                             </div>
-                            <span className="font-bold font-mono text-emerald-400 text-sm">
+                            <span className="font-bold font-mono text-emerald-400 text-xs sm:text-sm whitespace-nowrap shrink-0 text-right">
                               +{formatINR(item.amount)}
                             </span>
                           </div>
@@ -1210,19 +1216,19 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
                           );
                         }
                         return list.map((item) => (
-                          <div key={item.id} className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between text-xs hover:border-white/20 transition-all">
-                            <div>
-                              <div className="flex items-center gap-1.5">
-                                <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                          <div key={item.id} className="p-2.5 sm:p-3 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-2.5 text-xs min-w-0 overflow-hidden">
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                                <span className="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 whitespace-nowrap shrink-0">
                                   {item.category}
                                 </span>
-                                <strong className="text-white">{item.description}</strong>
+                                <strong className="text-white truncate">{item.description}</strong>
                               </div>
-                              <p className="text-[10px] text-slate-400 mt-0.5">
-                                {item.bikeName} • Paid by: <span className="text-slate-300 font-semibold">{item.partnerName}</span> • {formatDate(item.date)}
+                              <p className="text-[10px] text-slate-400 mt-0.5 truncate">
+                                {item.bikeName} · By <span className="text-slate-300 font-semibold">{item.partnerName}</span> · {formatDate(item.date)}
                               </p>
                             </div>
-                            <span className="font-bold font-mono text-rose-400 text-sm">
+                            <span className="font-bold font-mono text-rose-400 text-xs sm:text-sm whitespace-nowrap shrink-0 text-right">
                               −{formatINR(item.amount)}
                             </span>
                           </div>

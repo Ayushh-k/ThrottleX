@@ -969,7 +969,7 @@ html.dark input.liquid-glass-native::placeholder {
 .cb-noscroll { scrollbar-width: none; }
 .cb-noscroll::-webkit-scrollbar { display: none; }
 
-/* Global mobile anti-overflow guard for every card & flex container */
+/* Global mobile anti-overflow guard (preserves icons, X buttons, and amounts!) */
 main > div > div > * {
   min-width: 0;
   max-width: 100%;
@@ -982,7 +982,29 @@ main > div > div > * {
   max-width: 100%;
   overflow-wrap: break-word;
 }
-.flex > * {
+/* Only allow text/flex-1 columns to shrink — NEVER squish X buttons, icons, or currency totals */
+.flex > .flex-1,
+.flex > .min-w-0 {
+  min-width: 0;
+}
+.flex > .shrink-0,
+.flex > .whitespace-nowrap,
+.flex > button:has(> svg:only-child) {
+  flex-shrink: 0 !important;
+  min-width: auto !important;
+}
+/* Keep every icon-only button (close X, call, delete, theme, bell) a perfect crisp circle */
+button:has(> svg:only-child):not(.cb-dock-btn):not(.mobile-liquid-item):not([data-no-liquid]) {
+  flex-shrink: 0 !important;
+  aspect-ratio: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+/* Prevent fixed modal cards from overflowing horizontally on narrow phones */
+.fixed.inset-0 > div,
+.fixed.inset-0 > .liquid-glass-panel {
+  max-width: 100%;
   min-width: 0;
 }
 
