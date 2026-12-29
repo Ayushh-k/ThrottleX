@@ -623,7 +623,9 @@ html.light button.bg-sky-600 *,
 html.light button.bg-blue-600,
 html.light button.bg-blue-600 *,
 html.light a.bg-brand-orange,
-html.light a.bg-brand-orange * {
+html.light a.bg-brand-orange *,
+html.light a.bg-emerald-600,
+html.light a.bg-emerald-600 * {
   color: #ffffff !important;
 }
 

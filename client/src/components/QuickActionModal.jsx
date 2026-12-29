@@ -66,6 +66,7 @@ export default function QuickActionModal({ isOpen, onClose, onSelectAction, isSo
           </div>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="p-2 text-slate-400 hover:text-white rounded-xl bg-white/5 min-h-[40px] min-w-[40px] flex items-center justify-center transition-colors"
           >
             <X className="w-5 h-5" />

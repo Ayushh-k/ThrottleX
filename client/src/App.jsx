@@ -6,6 +6,7 @@ import { App as CapApp } from '@capacitor/app';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { useAuth } from './context/AuthContext';
 import { api } from './services/api';
+import { initSheetDragToClose } from './utils/sheetDragToClose';
 
 // Navigation & Components
 import Sidebar from './components/Sidebar';
@@ -302,6 +303,9 @@ export default function App() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
+
+  // Global mobile drag-down-to-close gesture for all bottom-sheet modals/forms
+  useEffect(() => initSheetDragToClose(), []);
 
   // Universal action dispatcher
   const handleTriggerAction = (actionId, payload = null) => {
