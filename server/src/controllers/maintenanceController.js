@@ -3,6 +3,7 @@ const Expense = require('../models/Expense');
 const Bike = require('../models/Bike');
 const Partner = require('../models/Partner');
 const ledgerService = require('../services/ledgerService');
+const notificationService = require('../services/notificationService');
 const { getNextExpenseNumber } = require('../utils/idGenerator');
 
 exports.getAllMaintenance = async (req, res) => {
@@ -105,6 +106,12 @@ exports.addMaintenanceRecord = async (req, res) => {
       bike.currentOdometer = Number(odometer);
     }
     await bike.save();
+
+    try {
+      await notificationService.notifyMaintenanceCompleted({ maintenance, bike, partner });
+    } catch (notifErr) {
+      console.error('Maintenance notification error:', notifErr?.message || notifErr);
+    }
 
     return res.status(201).json({ message: 'Maintenance record saved.', maintenance, expense });
   } catch (err) {

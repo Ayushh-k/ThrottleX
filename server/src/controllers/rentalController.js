@@ -6,6 +6,7 @@ const Partner = require('../models/Partner');
 const Settings = require('../models/Settings');
 const ledgerService = require('../services/ledgerService');
 const calculationService = require('../services/calculationService');
+const notificationService = require('../services/notificationService');
 const { getNextRentalNumber, getNextPaymentReceiptNumber } = require('../utils/idGenerator');
 
 // Helper to check if bike is available during requested dates
@@ -402,6 +403,12 @@ exports.createRental = async (req, res) => {
         userId: req.user?._id,
         userName: req.user?.name
       });
+
+      try {
+        await notificationService.notifyPaymentReceived({ payment, rental, customer, partner });
+      } catch (notifErr) {
+        console.error('Advance payment notification error:', notifErr?.message || notifErr);
+      }
     }
 
     const auditDurationStr = rentalType === 'hourly'
@@ -416,6 +423,17 @@ exports.createRental = async (req, res) => {
       userName: req.user?.name || 'Partner',
       details: `Created ${rentalType} rental #${rental.rentalNumber} for ${customer.name} on ${bike.name} (${auditDurationStr}). Total: ₹${totalAmount}.`
     });
+
+    try {
+      await notificationService.notifyRentalCreated({
+        rental,
+        customer,
+        bike,
+        actorUserName: req.user?.name || ''
+      });
+    } catch (notifErr) {
+      console.error('Rental created notification error:', notifErr?.message || notifErr);
+    }
 
     return res.status(201).json({
       message: 'Rental created successfully.',
@@ -478,6 +496,16 @@ exports.returnBike = async (req, res) => {
       userName: req.user?.name || 'Partner',
       details: `Rental #${rental.rentalNumber} returned. Bike ${rental.bike?.name} status set to available. Final balance: ₹${rental.remainingAmount}.`
     });
+
+    try {
+      await notificationService.notifyRentalReturned({
+        rental,
+        bike: rental.bike,
+        customer: rental.customer
+      });
+    } catch (notifErr) {
+      console.error('Rental returned notification error:', notifErr?.message || notifErr);
+    }
 
     return res.json({
       message: 'Bike returned successfully.',
@@ -545,6 +573,17 @@ exports.recordRentalPayment = async (req, res) => {
       userId: req.user?._id,
       userName: req.user?.name
     });
+
+    try {
+      await notificationService.notifyPaymentReceived({
+        payment,
+        rental,
+        customer: rental.customer,
+        partner
+      });
+    } catch (notifErr) {
+      console.error('Payment notification error:', notifErr?.message || notifErr);
+    }
 
     return res.json({
       message: 'Payment recorded successfully.',

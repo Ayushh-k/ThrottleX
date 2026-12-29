@@ -196,9 +196,15 @@ export const api = {
   updateSettings: (payload) => request('/settings', { method: 'PUT', body: JSON.stringify(payload) }),
 
   // Notifications
-  getNotifications: () => request('/notifications'),
+  getNotifications: (params = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return request(`/notifications${qs ? `?${qs}` : ''}`);
+  },
+  getUnreadCount: () => request('/notifications/unread-count'),
   markAsRead: (id) => request(`/notifications/${id}/read`, { method: 'PATCH' }),
   markAllAsRead: () => request('/notifications/mark-all-read', { method: 'PATCH' }),
+  dismissNotification: (id) => request(`/notifications/${id}/dismiss`, { method: 'PATCH' }),
+  clearAllNotifications: () => request('/notifications/clear-all', { method: 'PATCH' }),
 
   // Global Search
   globalSearch: (q) => request(`/search?q=${encodeURIComponent(q)}`)

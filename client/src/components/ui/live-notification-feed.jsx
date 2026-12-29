@@ -1020,6 +1020,12 @@ export function LiveNotificationFeed({
   onAction,
   onDismiss,
   onReadAll,
+  onClearAll,
+  loading = false,
+  error = '',
+  onRetry,
+  hasMore = false,
+  onLoadMore,
   className = '',
   style,
   onPointerEnter,
@@ -1047,8 +1053,8 @@ export function LiveNotificationFeed({
   reducedRef.current = reduced;
   const entriesRef = React.useRef(entries);
   entriesRef.current = entries;
-  const handlers = React.useRef({ onOpen, onAction, onDismiss, onReadAll });
-  handlers.current = { onOpen, onAction, onDismiss, onReadAll };
+  const handlers = React.useRef({ onOpen, onAction, onDismiss, onReadAll, onClearAll });
+  handlers.current = { onOpen, onAction, onDismiss, onReadAll, onClearAll };
 
   const itemsKey = items.map((item) => `${item.id}:${item.read ? 1 : 0}`).join('\u0000');
   const byId = React.useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
@@ -1170,7 +1176,8 @@ export function LiveNotificationFeed({
 
   const live = entries.filter((e) => !e.leaving);
   const unread = live.filter((e) => !readIds.has(e.id)).length;
-  const ordered = [...entries].reverse();
+  // In real DB mode items are already sorted newest-first; keep newest at the top
+  const ordered = showAll ? entries : [...entries].reverse();
 
   return (
     <div
@@ -1233,7 +1240,12 @@ export function LiveNotificationFeed({
           <button
             type="button"
             disabled={live.length === 0}
-            onClick={clearAll}
+            onClick={() => {
+              const wait = clearAll();
+              if (handlers.current.onClearAll) {
+                later(() => handlers.current.onClearAll?.(), Math.min(wait, 260));
+              }
+            }}
             className="rounded-full px-2.5 py-1 text-xs font-medium transition-opacity hover:opacity-80 disabled:pointer-events-none disabled:opacity-40"
             style={{ color: 'var(--cb-muted)' }}
           >
@@ -1283,8 +1295,47 @@ export function LiveNotificationFeed({
               />
             );
           })}
+          {hasMore && !loading && (
+            <div className="px-2 pt-1 pb-2 text-center">
+              <button
+                type="button"
+                onClick={() => onLoadMore?.()}
+                className="rounded-full border px-4 py-1.5 text-xs font-medium transition-opacity hover:opacity-80"
+                style={{ borderColor: 'var(--cb-line-2)', color: 'var(--cb-muted)' }}
+              >
+                Load older
+              </button>
+            </div>
+          )}
         </div>
-        {entries.length === 0 && (
+        {loading && entries.length === 0 && (
+          <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
+            <div>
+              <p className="text-xs font-medium" style={{ color: 'var(--cb-muted)' }}>
+                Loading notifications...
+              </p>
+            </div>
+          </div>
+        )}
+        {!loading && error && entries.length === 0 && (
+          <div className="absolute inset-0 grid place-items-center text-center px-6">
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-rose-400">Could not load notifications</p>
+              <p className="text-xs" style={{ color: 'var(--cb-muted)' }}>{error}</p>
+              {onRetry && (
+                <button
+                  type="button"
+                  onClick={onRetry}
+                  className="rounded-full border px-4 py-1.5 text-xs font-semibold"
+                  style={{ borderColor: 'var(--cb-line-2)', color: 'var(--cb-text)' }}
+                >
+                  Retry
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+        {!loading && !error && entries.length === 0 && (
           <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
             <div>
               <span
@@ -1294,10 +1345,10 @@ export function LiveNotificationFeed({
                 <Icon d={CHECK} className="size-5" />
               </span>
               <p className="mt-2 text-sm font-medium" style={{ color: 'var(--cb-text)' }}>
-                You're all caught up
+                No notifications yet
               </p>
               <p className="text-xs" style={{ color: 'var(--cb-muted)' }}>
-                New notifications will land here.
+                New rental, payment, and maintenance updates will appear here.
               </p>
             </div>
           </div>

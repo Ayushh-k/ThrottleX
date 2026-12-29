@@ -1,5 +1,7 @@
 const Settlement = require('../models/Settlement');
+const Partner = require('../models/Partner');
 const settlementService = require('../services/settlementService');
+const notificationService = require('../services/notificationService');
 
 exports.getSettlementOverview = async (req, res) => {
   try {
@@ -46,6 +48,20 @@ exports.recordSettlement = async (req, res) => {
     });
 
     const updatedBalances = await settlementService.getPartnerBalances();
+
+    try {
+      const [senderPartner, receiverPartner] = await Promise.all([
+        Partner.findById(settlement.senderPartner || senderPartnerId).lean(),
+        Partner.findById(settlement.receiverPartner || receiverPartnerId).lean()
+      ]);
+      await notificationService.notifySettlementCompleted({
+        settlement,
+        senderPartner,
+        receiverPartner
+      });
+    } catch (notifErr) {
+      console.error('Settlement notification error:', notifErr?.message || notifErr);
+    }
 
     return res.status(201).json({
       message: 'Settlement recorded successfully.',
