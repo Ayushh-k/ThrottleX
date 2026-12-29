@@ -9,7 +9,7 @@
   "plugins": {
     "StatusBar": {
       "style": "DARK",
-      "backgroundColor": "#080A0F"
+      "backgroundColor": "#050505"
     }
   }
 }

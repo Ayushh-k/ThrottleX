@@ -60,7 +60,7 @@ import { LiquidButton } from '../components/ui/liquid-glass-button';
 
 const PIE_COLORS = ['#FF5500', '#38BDF8', '#34D399', '#FBBF24', '#A78BFA', '#F43F5E', '#94A3B8'];
 
-export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isSoloMode = false }) {
+export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isSoloMode = false, onInitialLoadDone }) {
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -69,6 +69,7 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
   const [activeCashModal, setActiveCashModal] = useState(null); // 'cash' | 'upi' | 'bank' | 'customer_pending' | 'partner_payable'
   const [cashModalTab, setCashModalTab] = useState('inflows'); // 'inflows' | 'outflows'
   const [loadError, setLoadError] = useState(null);
+  const initialDoneRef = React.useRef(false);
 
   useEffect(() => {
     loadDashboard();
@@ -85,6 +86,10 @@ export default function Dashboard({ onNavigate, onTriggerAction, refreshKey, isS
       setLoadError(err.message || 'Failed to retrieve telemetry data');
     } finally {
       setLoading(false);
+      if (!initialDoneRef.current) {
+        initialDoneRef.current = true;
+        if (onInitialLoadDone) onInitialLoadDone();
+      }
     }
   };
 

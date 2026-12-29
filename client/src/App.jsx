@@ -10,7 +10,7 @@ import { api } from './services/api';
 // Navigation & Components
 import Sidebar from './components/Sidebar';
 import Navbar from './components/Navbar';
-import SplashScreen from './components/SplashScreen';
+import ThrottlexLoader from './components/ThrottlexLoader';
 import { CorbelMesh } from './components/ui/corbel-primitives';
 import GlobalSearchModal from './components/GlobalSearchModal';
 import NotificationDrawer from './components/NotificationDrawer';
@@ -106,6 +106,8 @@ export default function App() {
   // Partner Quick Balance & Automatic Solo Mode
   const [partnerBalance, setPartnerBalance] = useState(null);
   const [isSoloMode, setIsSoloMode] = useState(false);
+  const [initialPartnersDone, setInitialPartnersDone] = useState(false);
+  const [initialDashboardDone, setInitialDashboardDone] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -125,7 +127,8 @@ export default function App() {
             setPartnerBalance(null);
           }
         })
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => setInitialPartnersDone(true));
     }
   }, [isAuthenticated, user, refreshKey]);
 
@@ -357,22 +360,17 @@ export default function App() {
     }
   };
 
-  // Play the pixel LoadingAnimation landing splash on launch (skippable anytime)
-  const [minSplashDone, setMinSplashDone] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setMinSplashDone(true), 5200);
-    return () => clearTimeout(t);
-  }, []);
-
-  if (loading || !minSplashDone) {
-    return <SplashScreen onSkip={() => setMinSplashDone(true)} />;
-  }
-
-  if (!isAuthenticated) {
-    return <Login />;
-  }
+  // App startup readiness: real auth + initial screen data finished (zero fake timers)
+  const appReady = !loading && (!isAuthenticated || (initialPartnersDone && initialDashboardDone));
 
   return (
+    <>
+      <ThrottlexLoader ready={appReady} />
+      {loading ? (
+        <div className="min-h-screen w-full" style={{ backgroundColor: '#050505' }} />
+      ) : !isAuthenticated ? (
+        <Login />
+      ) : (
     <div className="relative isolate h-screen w-full flex bg-brand-dark text-[var(--cb-text)] font-sans overflow-hidden">
       <CorbelMesh />
       {/* Desktop Floating Pill Dock + Full Slide-over Drawer */}
@@ -416,6 +414,7 @@ export default function App() {
                   onTriggerAction={handleTriggerAction}
                   refreshKey={refreshKey}
                   isSoloMode={isSoloMode}
+                  onInitialLoadDone={() => setInitialDashboardDone(true)}
                 />
               </div>
             )}
@@ -783,5 +782,7 @@ export default function App() {
         }}
       />
     </div>
+      )}
+    </>
   );
 }
