@@ -79,9 +79,20 @@ exports.getDashboardData = async (req, res) => {
     // 6. Real-time Cash Position & Liquidity Overview
     const cashFlow = await calculationService.getCashFlowOverview();
 
-    // 7. Refresh and get top alerts
-    const alerts = await notificationService.refreshSystemAlerts();
-    const unreadAlertsCount = alerts.filter((a) => !a.isRead).length;
+    // 7. Refresh due alerts (throttled & per-user) and get top notifications
+    let alerts = [];
+    let unreadAlertsCount = 0;
+    try {
+      await notificationService.syncDueAlerts();
+      const userId = req.user?._id || req.user?.id;
+      if (userId) {
+        const notifRes = await notificationService.getUserNotifications(userId, { page: 1, limit: 5 });
+        alerts = notifRes.notifications || [];
+        unreadAlertsCount = notifRes.unreadCount || 0;
+      }
+    } catch (notifErr) {
+      console.error('Dashboard alerts sync warning:', notifErr?.message || notifErr);
+    }
 
     // 8. Corbel Analytics Data (100% Real MongoDB Rentals & Fleet Metrics)
     const allValidRentals = await Rental.find({ status: { $ne: 'cancelled' } })
