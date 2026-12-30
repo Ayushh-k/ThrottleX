@@ -789,7 +789,6 @@ button, a {
 
 /* Apply exact Liquid Glass meniscus styling to every rounded action button site-wide */
 button:not(.cb-dock-btn):not([data-tab]):not([data-slot="button"]):not([data-no-liquid]):not([aria-label*="THROTTLEX"]):not([aria-label*="password"]):not([aria-label*="Jan:"]):not([aria-label*="Feb:"]):not([aria-label*="Mar:"]):not([aria-label*="Apr:"]):not([aria-label*="May:"]):not([aria-label*="Jun:"]):not([aria-label*="Jul:"]):not([aria-label*="Aug:"]):not([aria-label*="Sep:"]):not([aria-label*="Oct:"]):not([aria-label*="Nov:"]):not([aria-label*="Dec:"]):not(.text-left):not(.rounded-none):not([class*="hover:underline"]):where([class*="bg-"], [class*="border"]) {
-  position: relative;
   border-radius: 9999px;
   border-color: transparent !important;
   background-image: var(--lg-sheen);
@@ -803,6 +802,11 @@ button:not(.cb-dock-btn):not([data-tab]):not([data-slot="button"]):not([data-no-
     color 0.2s ease,
     filter 0.2s ease,
     opacity 0.2s ease;
+}
+
+/* Only set position: relative on non-positioned buttons so fixed/absolute buttons keep their exact coordinates */
+button:not(.fixed):not(.absolute):not(.cb-dock-btn):not([data-tab]):not([data-slot="button"]):not([data-no-liquid]):not([aria-label*="THROTTLEX"]):not([aria-label*="password"]):not([aria-label*="Jan:"]):not([aria-label*="Feb:"]):not([aria-label*="Mar:"]):not([aria-label*="Apr:"]):not([aria-label*="May:"]):not([aria-label*="Jun:"]):not([aria-label*="Jul:"]):not([aria-label*="Aug:"]):not([aria-label*="Sep:"]):not([aria-label*="Oct:"]):not([aria-label*="Nov:"]):not([aria-label*="Dec:"]):not(.text-left):not(.rounded-none):not([class*="hover:underline"]):where([class*="bg-"], [class*="border"]) {
+  position: relative;
 }
 
 /* Richer specular highlight on solid accent/status Liquid Glass buttons */

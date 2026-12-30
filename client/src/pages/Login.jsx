@@ -101,9 +101,15 @@ export default function Login() {
       <button
         type="button"
         onClick={toggleTheme}
+        aria-label={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}
         title={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}
-        className="fixed top-4 right-4 z-30 w-10 h-10 rounded-full flex items-center justify-center border border-brand-border backdrop-blur-xl transition-transform active:scale-90"
-        style={{ background: 'var(--cb-glass-2)', color: 'var(--cb-text)' }}
+        className="fixed z-30 w-10 h-10 p-0 rounded-full flex items-center justify-center border border-brand-border backdrop-blur-xl transition-transform active:scale-90 shrink-0"
+        style={{
+          top: 'max(1rem, env(safe-area-inset-top))',
+          right: 'max(1rem, env(safe-area-inset-right))',
+          background: 'var(--cb-glass-2)',
+          color: 'var(--cb-text)'
+        }}
       >
         {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-sky-500" />}
       </button>
