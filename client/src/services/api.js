@@ -7,12 +7,52 @@ const API_BASE = (
     : '/api'
 ).replace(/\/+$/, '');
 
-// In-memory Fast API Cache for GET requests (instant navigation, zero flicker)
+// In-memory Fast API Cache for GET requests (instant navigation, deduped, selective invalidation)
 const requestCache = new Map();
-const CACHE_TTL_MS = 30 * 1000; // 30 seconds TTL
+const inFlightRequests = new Map();
+const CACHE_TTL_MS = 45 * 1000; // 45 seconds fresh window
+
+// Endpoints that must always hit the server for live accuracy
+const NO_CACHE_PREFIXES = ['/notifications', '/rentals/check-availability', '/search'];
+
+// Selective invalidation map so mutations keep unrelated tabs warm
+const INVALIDATION_MAP = [
+  ['/rentals', ['/rentals', '/dashboard', '/bikes', '/customers', '/ledger', '/reports', '/partners', '/settlements', '/notifications']],
+  ['/expenses', ['/expenses', '/dashboard', '/bikes', '/ledger', '/reports', '/partners', '/settlements']],
+  ['/fuel', ['/fuel', '/expenses', '/dashboard', '/bikes', '/ledger', '/reports', '/partners', '/settlements']],
+  ['/maintenance', ['/maintenance', '/expenses', '/dashboard', '/bikes', '/ledger', '/reports', '/partners', '/settlements', '/notifications']],
+  ['/bikes', ['/bikes', '/dashboard', '/rentals', '/reports', '/partners']],
+  ['/customers', ['/customers', '/rentals', '/dashboard']],
+  ['/partners', ['/partners', '/capital', '/settlements', '/dashboard', '/ledger', '/reports', '/notifications']],
+  ['/capital', ['/capital', '/partners', '/settlements', '/dashboard', '/ledger', '/reports']],
+  ['/settlements', ['/settlements', '/partners', '/dashboard', '/ledger', '/reports', '/notifications']],
+  ['/settings', ['/settings', '/dashboard']],
+  ['/notifications', ['/notifications']],
+  ['/auth', ['/auth']]
+];
+
+function shouldBypassCache(endpoint) {
+  return NO_CACHE_PREFIXES.some((prefix) => endpoint.startsWith(prefix));
+}
+
+function invalidateCacheForMutation(endpoint) {
+  const match = INVALIDATION_MAP.find(([prefix]) => endpoint.startsWith(prefix));
+  if (!match) {
+    requestCache.clear();
+    return;
+  }
+  const prefixes = match[1];
+  for (const key of requestCache.keys()) {
+    const path = key.slice(API_BASE.length);
+    if (prefixes.some((p) => path.startsWith(p))) {
+      requestCache.delete(key);
+    }
+  }
+}
 
 export function clearApiCache() {
   requestCache.clear();
+  inFlightRequests.clear();
 }
 
 function getAuthHeader() {
@@ -23,67 +63,83 @@ function getAuthHeader() {
 async function request(endpoint, options = {}) {
   const url = `${API_BASE}${endpoint}`;
   const isGet = !options.method || options.method.toUpperCase() === 'GET';
+  const bypass = options.skipCache || shouldBypassCache(endpoint);
 
-  // Return instantly from in-memory cache if available
-  if (isGet && !options.skipCache) {
+  // Return instantly from in-memory cache if fresh
+  if (isGet && !bypass) {
     const cached = requestCache.get(url);
     if (cached && (Date.now() - cached.timestamp < CACHE_TTL_MS)) {
       return cached.data;
     }
   }
 
-  const headers = {
-    'Content-Type': 'application/json',
-    ...getAuthHeader(),
-    ...options.headers
-  };
-
-  let response;
-  try {
-    response = await fetch(url, { ...options, headers });
-  } catch (netErr) {
-    throw new Error('Unable to connect to the backend server. Please verify your connection.');
+  // Deduplicate identical concurrent GET requests
+  if (isGet && inFlightRequests.has(url)) {
+    return inFlightRequests.get(url);
   }
 
-  let data = {};
-  const contentType = response.headers.get('content-type') || '';
-  if (contentType.includes('application/json')) {
-    data = await response.json().catch(() => ({}));
-  } else {
-    const rawText = await response.text().catch(() => '');
-    if (rawText) {
-      try {
-        data = JSON.parse(rawText);
-      } catch {
-        // Plain text or HTML error
-        if (response.status === 500) {
-          data = {
-            message: 'Server error (500). If deployed on Vercel, please verify MONGODB_URI in Vercel Environment Variables and MongoDB Atlas IP access (0.0.0.0/0).'
-          };
-        } else {
-          data = { message: `Request failed (${response.status})` };
+  const execFetch = (async () => {
+    const headers = {
+      'Content-Type': 'application/json',
+      ...getAuthHeader(),
+      ...options.headers
+    };
+
+    let response;
+    try {
+      response = await fetch(url, { ...options, headers });
+    } catch (netErr) {
+      throw new Error('Unable to connect to the backend server. Please verify your connection.');
+    }
+
+    let data = {};
+    const contentType = response.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+      data = await response.json().catch(() => ({}));
+    } else {
+      const rawText = await response.text().catch(() => '');
+      if (rawText) {
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          if (response.status === 500) {
+            data = {
+              message: 'Server error (500). If deployed on Vercel, please verify MONGODB_URI in Vercel Environment Variables and MongoDB Atlas IP access (0.0.0.0/0).'
+            };
+          } else {
+            data = { message: `Request failed (${response.status})` };
+          }
         }
       }
     }
-  }
 
-  if (!response.ok) {
-    const errorMsg =
-      data.message ||
-      (response.status === 500
-        ? 'Server error (500). Please check your database connection or MONGODB_URI.'
-        : `Request failed with status ${response.status}`);
-    throw new Error(errorMsg);
-  }
+    if (!response.ok) {
+      const errorMsg =
+        data.message ||
+        (response.status === 500
+          ? 'Server error (500). Please check your database connection or MONGODB_URI.'
+          : `Request failed with status ${response.status}`);
+      throw new Error(errorMsg);
+    }
 
-  // Cache GET responses; flush cache on any mutation (POST, PUT, DELETE, PATCH)
+    // Cache GET responses; selectively invalidate affected groups on mutations
+    if (isGet && !bypass) {
+      requestCache.set(url, { data, timestamp: Date.now() });
+    } else if (!isGet) {
+      invalidateCacheForMutation(endpoint);
+    }
+
+    return data;
+  })();
+
   if (isGet) {
-    requestCache.set(url, { data, timestamp: Date.now() });
-  } else {
-    requestCache.clear();
+    inFlightRequests.set(url, execFetch);
+    execFetch.finally(() => {
+      inFlightRequests.delete(url);
+    });
   }
 
-  return data;
+  return execFetch;
 }
 
 export const api = {

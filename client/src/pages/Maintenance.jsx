@@ -8,6 +8,7 @@ export default function Maintenance({ onTriggerAction, refreshKey }) {
   const [records, setRecords] = useState([]);
   const [bikes, setBikes] = useState([]);
   const [loading, setLoading] = useState(true);
+  const hasLoadedRef = React.useRef(false);
   const [bikeFilter, setBikeFilter] = useState('all');
 
   useEffect(() => {
@@ -16,7 +17,7 @@ export default function Maintenance({ onTriggerAction, refreshKey }) {
 
   const loadData = async () => {
     try {
-      setLoading(true);
+      if (!hasLoadedRef.current) setLoading(true);
       const [mRes, bRes] = await Promise.all([
         api.getMaintenance({ bikeId: bikeFilter }),
         api.getBikes()
@@ -26,6 +27,7 @@ export default function Maintenance({ onTriggerAction, refreshKey }) {
     } catch (err) {
       console.error(err);
     } finally {
+      hasLoadedRef.current = true;
       setLoading(false);
     }
   };

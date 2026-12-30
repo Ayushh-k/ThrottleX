@@ -9,6 +9,7 @@ export default function RentalCalendar({ onNavigate, refreshKey }) {
   const [bikes, setBikes] = useState([]);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [loading, setLoading] = useState(true);
+  const hasLoadedRef = React.useRef(false);
 
   useEffect(() => {
     loadData();
@@ -16,13 +17,14 @@ export default function RentalCalendar({ onNavigate, refreshKey }) {
 
   const loadData = async () => {
     try {
-      setLoading(true);
+      if (!hasLoadedRef.current) setLoading(true);
       const [rRes, bRes] = await Promise.all([api.getRentals(), api.getBikes()]);
       setRentals(rRes.rentals || []);
       setBikes(bRes.bikes || []);
     } catch (e) {
       console.error(e);
     } finally {
+      hasLoadedRef.current = true;
       setLoading(false);
     }
   };

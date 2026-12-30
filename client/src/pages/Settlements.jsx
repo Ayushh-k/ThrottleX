@@ -17,6 +17,7 @@ import { formatINR, formatDate } from '../utils/formatters';
 export default function Settlements({ onNavigate, onTriggerAction, refreshKey }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const hasLoadedRef = React.useRef(false);
   const [activeTab, setActiveTab] = useState('rent'); // 'rent' | 'expense' | 'combined'
   const [historyFilter, setHistoryFilter] = useState('all');
 
@@ -26,12 +27,13 @@ export default function Settlements({ onNavigate, onTriggerAction, refreshKey })
 
   const loadData = async () => {
     try {
-      setLoading(true);
+      if (!hasLoadedRef.current) setLoading(true);
       const res = await api.getSettlements();
       setData(res);
     } catch (err) {
       console.error(err);
     } finally {
+      hasLoadedRef.current = true;
       setLoading(false);
     }
   };

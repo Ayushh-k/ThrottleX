@@ -23,6 +23,7 @@ import SkeletonLoader from '../components/SkeletonLoader';
 export default function Rentals({ onNavigate, onTriggerAction, refreshKey }) {
   const [rentals, setRentals] = useState([]);
   const [loading, setLoading] = useState(true);
+  const hasLoadedRef = React.useRef(false);
   const [statusFilter, setStatusFilter] = useState('all');
   const [rentalTypeFilter, setRentalTypeFilter] = useState('all');
   const [paymentFilter, setPaymentFilter] = useState('all');
@@ -35,7 +36,7 @@ export default function Rentals({ onNavigate, onTriggerAction, refreshKey }) {
 
   const loadRentals = async () => {
     try {
-      setLoading(true);
+      if (!hasLoadedRef.current) setLoading(true);
       const res = await api.getRentals({
         status: statusFilter,
         rentalType: rentalTypeFilter,
@@ -46,6 +47,7 @@ export default function Rentals({ onNavigate, onTriggerAction, refreshKey }) {
     } catch (err) {
       console.error(err);
     } finally {
+      hasLoadedRef.current = true;
       setLoading(false);
     }
   };

@@ -84,6 +84,7 @@ export default function Partners({ onNavigate, onTriggerAction, refreshKey, onPa
   const [removingPartner, setRemovingPartner] = useState(false);
   const [removeError, setRemoveError] = useState('');
   const [showFormerPartners, setShowFormerPartners] = useState(false);
+  const hasLoadedRef = React.useRef(false);
 
   useEffect(() => {
     loadAllData();
@@ -91,7 +92,7 @@ export default function Partners({ onNavigate, onTriggerAction, refreshKey, onPa
 
   const loadAllData = async () => {
     try {
-      setLoading(true);
+      if (!hasLoadedRef.current) setLoading(true);
       const [partnersRes, capitalRes, bikesRes] = await Promise.all([
         api.getPartners(),
         api.getCapital().catch(() => null),
@@ -103,6 +104,7 @@ export default function Partners({ onNavigate, onTriggerAction, refreshKey, onPa
     } catch (err) {
       console.error(err);
     } finally {
+      hasLoadedRef.current = true;
       setLoading(false);
     }
   };

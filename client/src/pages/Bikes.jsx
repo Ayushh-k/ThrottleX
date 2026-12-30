@@ -21,6 +21,7 @@ import SkeletonLoader from '../components/SkeletonLoader';
 export default function Bikes({ onNavigate, onTriggerAction, refreshKey }) {
   const [bikes, setBikes] = useState([]);
   const [loading, setLoading] = useState(true);
+  const hasLoadedRef = React.useRef(false);
   const [statusFilter, setStatusFilter] = useState('all');
   const [search, setSearch] = useState('');
 
@@ -30,7 +31,7 @@ export default function Bikes({ onNavigate, onTriggerAction, refreshKey }) {
 
   const loadBikes = async () => {
     try {
-      setLoading(true);
+      if (!hasLoadedRef.current) setLoading(true);
       const res = await api.getBikes({
         status: statusFilter,
         search
@@ -39,6 +40,7 @@ export default function Bikes({ onNavigate, onTriggerAction, refreshKey }) {
     } catch (err) {
       console.error(err);
     } finally {
+      hasLoadedRef.current = true;
       setLoading(false);
     }
   };

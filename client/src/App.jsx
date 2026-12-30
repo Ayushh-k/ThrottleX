@@ -55,12 +55,51 @@ export default function App() {
   const [selectedRentalId, setSelectedRentalId] = useState(null);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
-  // Global Refresh Key to trigger reactive dashboard re-fetch
+  // Global Refresh Key to trigger reactive silent background re-fetch
   const [refreshKey, setRefreshKey] = useState(0);
-  const triggerRefresh = () => {
-    if (api.clearCache) api.clearCache();
+  const triggerRefresh = (forceClear = false) => {
+    // Selective invalidation already runs inside api.js on every mutation
+    if (forceClear === true && api.clearCache) api.clearCache();
     setRefreshKey((prev) => prev + 1);
   };
+
+  // Per-tab scroll position preservation for native-app feel on Keep-Alive tabs
+  const mainRef = useRef(null);
+  const scrollPositionsRef = useRef({});
+  const prevTabRef = useRef(currentTab);
+  const lastHiddenAtRef = useRef(0);
+
+  useEffect(() => {
+    const prevTab = prevTabRef.current;
+    const container = mainRef.current;
+    if (container && prevTab !== currentTab) {
+      scrollPositionsRef.current[prevTab] = container.scrollTop;
+      const savedTop = scrollPositionsRef.current[currentTab] ?? 0;
+      requestAnimationFrame(() => {
+        if (mainRef.current) mainRef.current.scrollTop = savedTop;
+      });
+      prevTabRef.current = currentTab;
+    }
+  }, [currentTab]);
+
+  // Silent background data sync when user returns after being away > 60s
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        lastHiddenAtRef.current = Date.now();
+      } else if (
+        document.visibilityState === 'visible' &&
+        lastHiddenAtRef.current > 0 &&
+        Date.now() - lastHiddenAtRef.current > 60 * 1000
+      ) {
+        lastHiddenAtRef.current = 0;
+        setRefreshKey((prev) => prev + 1);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [isAuthenticated]);
 
   // Visited tabs tracker for instant 0ms tab switching and back-navigation (Keep-Alive)
   const [visitedTabs, setVisitedTabs] = useState(() => new Set(['dashboard']));
@@ -408,11 +447,14 @@ export default function App() {
           partnerBalance={partnerBalance}
         />
 
-        {/* Dynamic Page Routing with Keep-Alive for Instant 0ms Back Navigation */}
-        <main className="flex-1 overflow-y-auto overscroll-contain p-3.5 sm:p-6 lg:pl-24 lg:pr-7 lg:py-6 max-w-[100rem] w-full mx-auto pb-28 lg:pb-10">
-          <div key={currentTab} className="animate-page-enter">
+        {/* Dynamic Page Routing with True Keep-Alive for Instant 0ms Back Navigation */}
+        <main
+          ref={mainRef}
+          className="flex-1 overflow-y-auto overscroll-contain p-3.5 sm:p-6 lg:pl-24 lg:pr-7 lg:py-6 max-w-[100rem] w-full mx-auto pb-28 lg:pb-10"
+        >
+          <div>
             {visitedTabs.has('dashboard') && (
-              <div className={currentTab === 'dashboard' ? 'block' : 'hidden'}>
+              <div className={currentTab === 'dashboard' ? 'block animate-page-enter' : 'hidden'}>
                 <Dashboard
                   onNavigate={handleNavigate}
                   onTriggerAction={handleTriggerAction}
@@ -424,7 +466,7 @@ export default function App() {
             )}
 
             {visitedTabs.has('bikes') && (
-              <div className={currentTab === 'bikes' ? 'block' : 'hidden'}>
+              <div className={currentTab === 'bikes' ? 'block animate-page-enter' : 'hidden'}>
                 <Bikes
                   onNavigate={handleNavigate}
                   onTriggerAction={handleTriggerAction}
@@ -434,16 +476,18 @@ export default function App() {
             )}
 
             {currentTab === 'bike-profile' && (
-              <BikeProfile
-                bikeId={selectedBikeId}
-                onBack={() => setCurrentTab('bikes')}
-                onTriggerAction={handleTriggerAction}
-                refreshKey={refreshKey}
-              />
+              <div className="animate-page-enter">
+                <BikeProfile
+                  bikeId={selectedBikeId}
+                  onBack={() => setCurrentTab('bikes')}
+                  onTriggerAction={handleTriggerAction}
+                  refreshKey={refreshKey}
+                />
+              </div>
             )}
 
             {visitedTabs.has('rentals') && (
-              <div className={currentTab === 'rentals' ? 'block' : 'hidden'}>
+              <div className={currentTab === 'rentals' ? 'block animate-page-enter' : 'hidden'}>
                 <Rentals
                   onNavigate={handleNavigate}
                   onTriggerAction={handleTriggerAction}
@@ -453,16 +497,18 @@ export default function App() {
             )}
 
             {currentTab === 'rental-detail' && (
-              <RentalDetail
-                rentalId={selectedRentalId}
-                onBack={() => setCurrentTab('rentals')}
-                onTriggerAction={handleTriggerAction}
-                refreshKey={refreshKey}
-              />
+              <div className="animate-page-enter">
+                <RentalDetail
+                  rentalId={selectedRentalId}
+                  onBack={() => setCurrentTab('rentals')}
+                  onTriggerAction={handleTriggerAction}
+                  refreshKey={refreshKey}
+                />
+              </div>
             )}
 
             {visitedTabs.has('customers') && (
-              <div className={currentTab === 'customers' ? 'block' : 'hidden'}>
+              <div className={currentTab === 'customers' ? 'block animate-page-enter' : 'hidden'}>
                 <Customers
                   onTriggerAction={handleTriggerAction}
                   refreshKey={refreshKey}
@@ -471,7 +517,7 @@ export default function App() {
             )}
 
             {visitedTabs.has('expenses') && (
-              <div className={currentTab === 'expenses' ? 'block' : 'hidden'}>
+              <div className={currentTab === 'expenses' ? 'block animate-page-enter' : 'hidden'}>
                 <Expenses
                   onTriggerAction={handleTriggerAction}
                   refreshKey={refreshKey}
@@ -480,7 +526,7 @@ export default function App() {
             )}
 
             {visitedTabs.has('maintenance') && (
-              <div className={currentTab === 'maintenance' ? 'block' : 'hidden'}>
+              <div className={currentTab === 'maintenance' ? 'block animate-page-enter' : 'hidden'}>
                 <Maintenance
                   onTriggerAction={handleTriggerAction}
                   refreshKey={refreshKey}
@@ -489,7 +535,7 @@ export default function App() {
             )}
 
             {visitedTabs.has('fuel') && (
-              <div className={currentTab === 'fuel' ? 'block' : 'hidden'}>
+              <div className={currentTab === 'fuel' ? 'block animate-page-enter' : 'hidden'}>
                 <FuelPage
                   onTriggerAction={handleTriggerAction}
                   refreshKey={refreshKey}
@@ -498,7 +544,7 @@ export default function App() {
             )}
 
             {visitedTabs.has('partners') && (
-              <div className={currentTab === 'partners' ? 'block' : 'hidden'}>
+              <div className={currentTab === 'partners' ? 'block animate-page-enter' : 'hidden'}>
                 <Partners
                   onNavigate={handleNavigate}
                   onTriggerAction={handleTriggerAction}
@@ -509,7 +555,7 @@ export default function App() {
             )}
 
             {visitedTabs.has('settlements') && (
-              <div className={currentTab === 'settlements' ? 'block' : 'hidden'}>
+              <div className={currentTab === 'settlements' ? 'block animate-page-enter' : 'hidden'}>
                 <Settlements
                   onNavigate={handleNavigate}
                   onTriggerAction={handleTriggerAction}
@@ -519,13 +565,13 @@ export default function App() {
             )}
 
             {visitedTabs.has('ledger') && (
-              <div className={currentTab === 'ledger' ? 'block' : 'hidden'}>
+              <div className={currentTab === 'ledger' ? 'block animate-page-enter' : 'hidden'}>
                 <Ledger refreshKey={refreshKey} />
               </div>
             )}
 
             {visitedTabs.has('calendar') && (
-              <div className={currentTab === 'calendar' ? 'block' : 'hidden'}>
+              <div className={currentTab === 'calendar' ? 'block animate-page-enter' : 'hidden'}>
                 <RentalCalendar
                   onNavigate={handleNavigate}
                   refreshKey={refreshKey}
@@ -534,13 +580,13 @@ export default function App() {
             )}
 
             {visitedTabs.has('reports') && (
-              <div className={currentTab === 'reports' ? 'block' : 'hidden'}>
+              <div className={currentTab === 'reports' ? 'block animate-page-enter' : 'hidden'}>
                 <Reports refreshKey={refreshKey} />
               </div>
             )}
 
             {visitedTabs.has('settings') && (
-              <div className={currentTab === 'settings' ? 'block' : 'hidden'}>
+              <div className={currentTab === 'settings' ? 'block animate-page-enter' : 'hidden'}>
                 <SettingsPage refreshKey={refreshKey} />
               </div>
             )}

@@ -27,6 +27,7 @@ import SkeletonLoader from '../components/SkeletonLoader';
 export default function Customers({ onTriggerAction, refreshKey }) {
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const hasLoadedRef = React.useRef(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'verified' | 'pending' | 'risk' | 'blocked' | 'expiring'
   const [selectedCustomer, setSelectedCustomer] = useState(null);
@@ -43,12 +44,13 @@ export default function Customers({ onTriggerAction, refreshKey }) {
 
   const loadCustomers = async () => {
     try {
-      setLoading(true);
+      if (!hasLoadedRef.current) setLoading(true);
       const res = await api.getCustomers({ search });
       setCustomers(res.customers || []);
     } catch (err) {
       console.error(err);
     } finally {
+      hasLoadedRef.current = true;
       setLoading(false);
     }
   };

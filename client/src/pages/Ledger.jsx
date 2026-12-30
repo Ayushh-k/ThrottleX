@@ -9,6 +9,7 @@ export default function Ledger({ refreshKey }) {
   const [bikes, setBikes] = useState([]);
   const [partners, setPartners] = useState([]);
   const [loading, setLoading] = useState(true);
+  const hasLoadedRef = React.useRef(false);
 
   // Filters
   const [typeFilter, setTypeFilter] = useState('all');
@@ -23,7 +24,7 @@ export default function Ledger({ refreshKey }) {
 
   const loadData = async () => {
     try {
-      setLoading(true);
+      if (!hasLoadedRef.current) setLoading(true);
       const [txRes, bikeRes, partRes] = await Promise.all([
         api.getTransactions({
           type: typeFilter,
@@ -42,6 +43,7 @@ export default function Ledger({ refreshKey }) {
     } catch (err) {
       console.error(err);
     } finally {
+      hasLoadedRef.current = true;
       setLoading(false);
     }
   };
