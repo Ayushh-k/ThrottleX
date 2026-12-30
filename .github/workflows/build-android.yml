@@ -8,7 +8,7 @@ on:
 
 jobs:
   build-apk:
-    name: Build THROTTLEX Android Debug APK
+    name: Build THROTTLEX Android APK
     runs-on: ubuntu-latest
 
     steps:
@@ -51,11 +51,60 @@ jobs:
       - name: Grant Execute Permission to Gradlew
         run: chmod +x client/android/gradlew
 
-      - name: Assemble Debug APK
+      - name: Decode Signing Keystore (if configured)
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KS_KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KS_ALIAS" ] && [ -n "$KS_KEY_PASS" ]; then
+            KS_PATH="$RUNNER_TEMP/throttlex-release.jks"
+            printf '%s' "$KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > "$KS_PATH"
+            echo "keystore_file=$KS_PATH" >> "$GITHUB_OUTPUT"
+            echo "has_signing=true" >> "$GITHUB_OUTPUT"
+            echo "Signing keystore decoded successfully."
+          else
+            echo "has_signing=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Android signing secrets not set yet (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD). Falling back to ephemeral debug keystore — updates will require uninstalling until secrets are added."
+          fi
+
+      - name: Assemble Signed Release APK
+        if: steps.signing.outputs.has_signing == 'true'
         working-directory: client/android
+        env:
+          KEYSTORE_FILE: ${{ steps.signing.outputs.keystore_file }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Assemble Debug APK (Fallback without signing secrets)
+        if: steps.signing.outputs.has_signing != 'true'
+        working-directory: client/android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
         run: ./gradlew assembleDebug --no-daemon --stacktrace
 
-      - name: Upload Debug APK Artifact
+      - name: Cleanup Temporary Keystore
+        if: always() && steps.signing.outputs.has_signing == 'true'
+        run: rm -f "${{ steps.signing.outputs.keystore_file }}"
+
+      - name: Upload Signed Release APK Artifact
+        if: steps.signing.outputs.has_signing == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: THROTTLEX-app-signed
+          path: client/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Debug APK Artifact (Fallback)
+        if: steps.signing.outputs.has_signing != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: THROTTLEX-app-debug
